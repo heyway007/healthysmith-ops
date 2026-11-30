@@ -41,32 +41,40 @@ export async function saveProductionOrder(
   redirect(`/admin/inventory/production/${savedId}`);
 }
 
-/** Receive part (or all) of an order into stock. Rows left blank are skipped. */
-export async function receiveProduction(orderId: string, formData: FormData) {
-  const ids = formData.getAll("item_id").map(String);
-  const qty = formData.getAll("quantity").map(String);
-  const lots = formData.getAll("lot_number").map(String);
-  const expiries = formData.getAll("expiry_date").map(String);
-  const lines = ids
-    .map((item_id, i) => ({
-      item_id,
-      quantity: Number(qty[i] || 0),
-      lot_number: lots[i]?.trim() || null,
-      expiry_date: expiries[i] || null,
+/** One receipt: the lines (order item, quantity, lot, expiry) are posted together under one receipt number. */
+export type ReceiveInput = {
+  receipt_date: string;
+  note: string;
+  lines: { item_id: string; quantity: number; lot_number: string | null; expiry_date: string | null }[];
+};
+
+/** A failed receipt returns `error`; a saved one returns the new receipt (the page stays where it is). */
+export type ReceiveResult = { error?: string; receiptId?: string; receiptNumber?: string };
+
+/** Receive part (or all) of an order into stock -- one product from its row, or several products in one receipt. */
+export async function receiveProductionLines(orderId: string, input: ReceiveInput): Promise<ReceiveResult> {
+  const lines = (input.lines ?? [])
+    .map((l) => ({
+      item_id: String(l.item_id),
+      quantity: Number(l.quantity),
+      lot_number: String(l.lot_number ?? "").trim() || null,
+      expiry_date: String(l.expiry_date ?? "") || null,
     }))
-    .filter((l) => l.quantity !== 0);
+    .filter((l) => Number.isFinite(l.quantity) && l.quantity !== 0);
+  if (lines.length === 0) return { error: "กรุณาใส่จำนวนที่รับอย่างน้อย 1 รายการ" };
 
   const supabase = await createClient();
   const { data: receiptId, error } = await supabase.rpc("receive_production", {
     p_order_id: orderId,
-    p_date: emptyToNull(formData.get("receipt_date")),
-    p_note: emptyToNull(formData.get("note")),
+    p_date: emptyToNull(input.receipt_date),
+    p_note: emptyToNull(input.note),
     p_lines: lines,
   });
-  if (error) redirect(`/admin/inventory/production/${orderId}?error=${encodeURIComponent(error.message)}#receive`);
+  if (error || !receiptId) return { error: error?.message ?? "รับสินค้าเข้าคลังไม่สำเร็จ" };
 
+  const { data: receipt } = await supabase.from("production_receipts").select("receipt_number").eq("id", receiptId).maybeSingle();
   revalidateInventory();
-  redirect(`/admin/inventory/production/${orderId}?received=${receiptId}`);
+  return { receiptId, receiptNumber: receipt?.receipt_number };
 }
 
 export async function cancelProductionReceipt(orderId: string, receiptId: string, formData: FormData) {

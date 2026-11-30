@@ -1,28 +1,27 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPenToSquare, faPrint, faTruckRampBox } from "@fortawesome/free-solid-svg-icons";
+import { faPenToSquare, faPrint } from "@fortawesome/free-solid-svg-icons";
 import { createClient } from "@/lib/supabase/server";
 import { thaiDate } from "@/lib/thai-money";
 import { BackLink } from "@/components/ui/back-link";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { bangkokToday } from "@/components/holidays/holiday-views";
-import { dangerButtonClassName, formCardClassName, secondaryButtonClassName, submitButtonClassName } from "@/lib/ui-classes";
+import { dangerButtonClassName, secondaryButtonClassName, submitButtonClassName } from "@/lib/ui-classes";
 import { PRODUCTION_STATUS, formatQty } from "../../labels";
-import { cancelProductionReceipt, receiveProduction, setProductionOrderStatus } from "../actions";
-import { DateInput } from "@/components/ui/date-input";
-import { ReceiveLines } from "./receive-lines";
+import { cancelProductionReceipt, receiveProductionLines, setProductionOrderStatus } from "../actions";
+import { ProductionLines } from "./production-lines";
 
 export default async function ProductionOrderPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; received?: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
   const { id } = await params;
-  const { error, received } = await searchParams;
+  const { error } = await searchParams;
   const supabase = await createClient();
 
   const [{ data: order }, { data: items }, { data: receipts }] = await Promise.all([
@@ -62,11 +61,8 @@ export default async function ProductionOrderPage({
     linesByReceipt.set(line.production_receipt_id, [...(linesByReceipt.get(line.production_receipt_id) ?? []), line]);
   }
 
-  const newReceipt = received ? receipts?.find((r) => r.id === received) : undefined;
   const canReceive = order.status === "open" || order.status === "partial";
   const hasActiveReceipts = (receipts ?? []).some((r) => !r.is_cancelled);
-  const totalOrdered = (items ?? []).reduce((s, i) => s + i.quantity, 0);
-  const totalReceived = (items ?? []).reduce((s, i) => s + i.received_quantity, 0);
   const overdue = canReceive && order.due_date && order.due_date < bangkokToday();
 
   return (
@@ -117,138 +113,32 @@ export default async function ProductionOrderPage({
       </div>
 
       {error && <p className="mt-4 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-600">{error}</p>}
-      {received && !error && (
-        <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-          รับสินค้าเข้าคลังแล้ว
-          {newReceipt && (
-            <>
-              {" "}·{" "}
-              <Link href={`/admin/print/inventory/production-receipts?id=${newReceipt.id}`} target="_blank" className="underline">
-                พิมพ์ใบรับ {newReceipt.receipt_number}
-              </Link>
-            </>
-          )}
-        </p>
-      )}
 
-      {/* Items and progress */}
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-teal-100 bg-white shadow-sm">
-        <table className="stack-table w-full text-sm md:min-w-[640px]">
-          <thead>
-            <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
-              <th className="px-4 py-3">สินค้า</th>
-              <th className="px-4 py-3 text-right">สั่งผลิต</th>
-              <th className="px-4 py-3 text-right">รับแล้ว</th>
-              <th className="px-4 py-3 text-right">ค้างรับ</th>
-              <th className="w-48 px-4 py-3">ความคืบหน้า</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items?.map((i) => {
-              const p = productById.get(i.product_id);
-              const pct = Math.min(100, Math.round((i.received_quantity / i.quantity) * 100));
-              return (
-                <tr key={i.id} className="border-t border-teal-100">
-                  <td data-label="สินค้า" className="px-4 py-3">
-                    <Link href={`/admin/inventory/stock/${i.product_id}`} className="text-teal-900 hover:text-orange-600">
-                      <span className="font-medium">{p?.sku}</span> {p?.name}
-                    </Link>
-                  </td>
-                  <td data-label="สั่งผลิต" className="px-4 py-3 text-right text-teal-800">
-                    {formatQty(i.quantity)} <span className="text-xs text-teal-500">{p?.unit}</span>
-                  </td>
-                  <td data-label="รับแล้ว" className="px-4 py-3 text-right font-medium text-emerald-700">{formatQty(i.received_quantity)}</td>
-                  <td data-label="ค้างรับ" className="px-4 py-3 text-right font-medium text-amber-700">
-                    {formatQty(Math.max(i.quantity - i.received_quantity, 0))}
-                  </td>
-                  <td data-label="ความคืบหน้า" className="px-4 py-3">
-                    <ProgressBar pct={pct} />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-          <tfoot>
-            <tr className="border-t border-teal-200 bg-teal-50/60">
-              <td className="px-4 py-3 text-right text-teal-700">รวม</td>
-              <td data-label="สั่งผลิต" className="px-4 py-3 text-right font-semibold text-teal-900">{formatQty(totalOrdered)}</td>
-              <td data-label="รับแล้ว" className="px-4 py-3 text-right font-semibold text-emerald-700">{formatQty(totalReceived)}</td>
-              <td data-label="ค้างรับ" className="px-4 py-3 text-right font-semibold text-amber-700">
-                {formatQty(Math.max(totalOrdered - totalReceived, 0))}
-              </td>
-              <td data-label="ความคืบหน้า" className="px-4 py-3">
-                <ProgressBar pct={totalOrdered ? Math.min(100, Math.round((totalReceived / totalOrdered) * 100)) : 0} />
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-
-      {/* Receive (partial or full) */}
-      {canReceive && (
-        <section id="receive" className={`mt-6 ${formCardClassName}`}>
-          <h3 className="flex items-center gap-2 font-semibold text-teal-950">
-            <FontAwesomeIcon icon={faTruckRampBox} className="text-teal-600" />
-            รับสินค้าเข้าคลัง
-          </h3>
-          <p className="mt-1 text-sm text-teal-700">
-            ใส่เฉพาะจำนวนที่ได้รับรอบนี้ — รับแยกได้หลายครั้งจนครบ ช่องที่เว้นว่างจะไม่รับ · ผลิตสินค้าเดียวกันหลายล็อตในรอบเดียว กด &quot;เพิ่มล็อตของสินค้านี้&quot; แล้วใส่เลข Lot และวันหมดอายุแยกบรรทัด
-          </p>
-          <form action={receiveProduction.bind(null, id)} className="mt-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <label className="block text-sm font-medium text-teal-800" htmlFor="receipt_date">
-                  วันที่รับ
-                </label>
-                <DateInput
-                  id="receipt_date"
-                  name="receipt_date"
-                  defaultValue={bangkokToday()}
-                  required
-                  className="mt-1 w-full rounded-lg border border-teal-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-teal-800" htmlFor="receipt_note">
-                  หมายเหตุ (เช่น เลขที่ใบส่งของจากโรงงาน)
-                </label>
-                <textarea
-                  id="receipt_note"
-                  name="note"
-                  rows={3}
-                  className="mt-1 w-full rounded-lg border border-teal-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <ReceiveLines
-              lotExample={bangkokToday().slice(2).replaceAll("-", "")}
-              today={bangkokToday()}
-              items={(items ?? [])
-                .filter((i) => i.received_quantity < i.quantity)
-                .map((i) => {
-                  const p = productById.get(i.product_id);
-                  return {
-                    id: i.id,
-                    sku: p?.sku ?? "",
-                    barcode: p?.barcode ?? null,
-                    name: p?.name ?? "",
-                    unit: p?.unit ?? "",
-                    remaining: i.quantity - i.received_quantity,
-                    trackLot: !!p?.track_lot,
-                    shelfLifeMonths: p?.shelf_life_months ?? null,
-                    lots: (lotRows ?? [])
-                      .filter((l) => l.product_id === i.product_id && l.lot_number)
-                      .map((l) => ({ lot_number: l.lot_number as string, expiry_date: l.expiry_date, on_hand: l.on_hand })),
-                  };
-                })}
-            />
-            <div className="mt-4">
-              <SubmitButton className={submitButtonClassName}>รับเข้าคลัง</SubmitButton>
-            </div>
-          </form>
-        </section>
-      )}
+      {/* Products: ordered / received / due, with this receipt's lines on the same row */}
+      <ProductionLines
+        canReceive={canReceive}
+        action={receiveProductionLines.bind(null, id)}
+        today={bangkokToday()}
+        lotExample={bangkokToday().slice(2).replaceAll("-", "")}
+        items={(items ?? []).map((i) => {
+          const p = productById.get(i.product_id);
+          return {
+            id: i.id,
+            productId: i.product_id,
+            sku: p?.sku ?? "",
+            barcode: p?.barcode ?? null,
+            name: p?.name ?? "",
+            unit: p?.unit ?? "",
+            ordered: i.quantity,
+            received: i.received_quantity,
+            trackLot: !!p?.track_lot,
+            shelfLifeMonths: p?.shelf_life_months ?? null,
+            lots: (lotRows ?? [])
+              .filter((l) => l.product_id === i.product_id && l.lot_number)
+              .map((l) => ({ lot_number: l.lot_number as string, expiry_date: l.expiry_date, on_hand: l.on_hand })),
+          };
+        })}
+      />
 
       {/* Receipt history */}
       <section className="mt-8">
@@ -355,20 +245,6 @@ export default async function ProductionOrderPage({
           )}
         </section>
       )}
-    </div>
-  );
-}
-
-function ProgressBar({ pct }: { pct: number }) {
-  return (
-    <div className="flex items-center gap-2">
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-teal-100">
-        <div
-          className={`h-full rounded-full ${pct >= 100 ? "bg-emerald-500" : "bg-cyan-500"}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <span className="w-10 text-right text-xs text-teal-600">{pct}%</span>
     </div>
   );
 }
