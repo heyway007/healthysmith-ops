@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
 import { bangkokToday, formatMoney, thaiDate, thaiMonth } from "@/lib/thai-money";
 import { PrintBar } from "@/components/inventory/print-bar";
+import { RegisterCategoryBox } from "@/components/inventory/register-category-box";
 import { DocHeader, DocInfo, DocSignatures, docDate, docTableClassName } from "@/components/inventory/stock-document";
 import { formatQty } from "@/app/admin/(dashboard)/inventory/labels";
 import { loadOverview, overviewMonth } from "@/app/admin/(dashboard)/inventory/register/overview";
@@ -33,6 +34,7 @@ export default async function PrintStockRegisterPage({
     .eq("category", category.key)
     .order("entry_date")
     .order("created_at")
+    .order("line_no")
     .limit(10000);
   const filter = registerSearchFilter(q);
   if (filter) ledgerQuery = ledgerQuery.or(filter);
@@ -74,10 +76,11 @@ export default async function PrintStockRegisterPage({
               titleEn="STOCK REGISTER"
               number={`หมวด ${category.no}`}
               date={bangkokToday()}
+              showTitle={false}
             />
+            <RegisterCategoryBox selected={category.key} title="ทะเบียนสต๊อก" titleEn="STOCK REGISTER" columns={5} />
             <DocInfo
               rows={[
-                ["หมวด", `${category.no}. ${category.label} (${KIND_BADGE[category.kind].label})`],
                 ["รายงาน", view === "summary" ? "สรุปยอดคงเหลือแยกตามรายการ" : "รายการเคลื่อนไหว พร้อมยอดคงเหลือสะสม"],
                 ["เฉพาะที่ค้นหา", q || null],
               ]}
@@ -136,6 +139,7 @@ export default async function PrintStockRegisterPage({
                 <thead>
                   <tr>
                     <th className="w-[22mm]">วันที่</th>
+                    <th className="w-[24mm]">เลขที่เอกสาร</th>
                     <th className="w-[28mm]">รหัส</th>
                     <th>รายการสินค้า</th>
                     <th className="w-[14mm]">หน่วย</th>
@@ -156,6 +160,7 @@ export default async function PrintStockRegisterPage({
                     return (
                       <tr key={e.id} className="print-avoid-break">
                         <td className={`whitespace-nowrap text-center ${strike}`}>{docDate(e.entry_date)}</td>
+                        <td className="whitespace-nowrap text-center">{e.doc_number}</td>
                         <td className={strike}>{e.item_code}</td>
                         <td>
                           <span className={strike}>{e.item_name}</span>
@@ -186,7 +191,7 @@ export default async function PrintStockRegisterPage({
                   })}
                   {(ledger ?? []).length === 0 && (
                     <tr>
-                      <td colSpan={showValue ? 11 : 8} className="text-center text-gray-500">
+                      <td colSpan={showValue ? 12 : 9} className="text-center text-gray-500">
                         ไม่พบรายการ
                       </td>
                     </tr>

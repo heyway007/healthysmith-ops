@@ -12,7 +12,7 @@ import { IconLinkButton } from "@/components/ui/icon-link-button";
 import { DisabledIconButton, RowActions } from "@/components/ui/row-actions";
 import { formatQty } from "../labels";
 import { KIND_BADGE, REGISTER_CATEGORIES, registerCategory } from "./categories";
-import { cancelRegisterEntry, saveRegisterEntry } from "./actions";
+import { cancelRegisterDocument, postRegisterDocument } from "./actions";
 import { RegisterForm, type KnownItem } from "./register-form";
 import { RegisterTabs } from "./register-tabs";
 
@@ -27,8 +27,6 @@ export default async function StockRegisterPage({
   searchParams: Promise<{
     cat?: string;
     q?: string;
-    edit?: string;
-    updated?: string;
     cancelled?: string;
     error?: string;
     hide?: string;
@@ -49,14 +47,14 @@ export default async function StockRegisterPage({
       .select("*")
       .eq("category", category.key)
       .order("entry_date", { ascending: false })
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false })
+      .order("line_no", { ascending: false }),
   ]);
 
   const balances = (allBalances ?? []).filter((b) => b.category === category.key);
   const items: Record<string, KnownItem> = Object.fromEntries(
     balances.map((b) => [b.item_code, { name: b.item_name, unit: b.unit, price: b.last_unit_price, balance: b.balance_qty }]),
   );
-  const editing = params.edit ? (ledgerData ?? []).find((e) => e.id === params.edit && !e.is_cancelled) : undefined;
   const hideCancelled = params.hide === "1";
   const cancelledCount = (ledgerData ?? []).filter((e) => e.is_cancelled).length;
 
@@ -64,7 +62,7 @@ export default async function StockRegisterPage({
   const entries = (ledgerData ?? []).filter(
     (e) =>
       !(hideCancelled && e.is_cancelled) &&
-      (!needle || `${e.item_code} ${e.item_name} ${e.note ?? ""}`.toLowerCase().includes(needle)),
+      (!needle || `${e.doc_number} ${e.item_code} ${e.item_name} ${e.note ?? ""}`.toLowerCase().includes(needle)),
   );
   const paged = paginate(entries, paging);
 
@@ -88,12 +86,12 @@ export default async function StockRegisterPage({
         สรุปรายการรับเข้า-จ่ายออกและยอดคงเหลือแยกตาม 5 หมวด — หมวด 1-3 บันทึกทั้งปริมาณและมูลค่าก่อน VAT ส่วนหมวด 4-5 ควบคุมจำนวนและยอดคงเหลือ
       </p>
 
-      {params.updated && (
-        <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">แก้ไขรายการแล้ว</p>
-      )}
       {params.cancelled && (
         <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-          ยกเลิกรายการแล้ว — รายการยังเก็บเป็นประวัติ แต่ไม่นับในยอดคงเหลือและมูลค่าแล้ว
+          ยกเลิกเอกสาร {params.cancelled} แล้ว — เอกสารยังเก็บเป็นประวัติ แต่ไม่นับในยอดคงเหลือและมูลค่าแล้ว ·{" "}
+          <a href={`/admin/print/inventory/register-documents?doc=${encodeURIComponent(params.cancelled)}`} target="_blank" className="underline">
+            พิมพ์ใบที่ยกเลิก
+          </a>
         </p>
       )}
       {params.error && <p className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{params.error}</p>}
@@ -133,25 +131,20 @@ export default async function StockRegisterPage({
 
       {/* entry form */}
       <h3 id="entry-form" className="mt-8 scroll-mt-4 text-base font-semibold text-teal-950">
-        {editing ? "แก้ไขรายการ" : "เพิ่มรายการ"} · หมวด {category.no}: {category.label}
+        บันทึกเอกสารรับเข้า / จ่ายออก · หมวด {category.no}: {category.label}
       </h3>
       <div className="mt-3">
         <RegisterForm
-          key={`${category.key}-${editing?.id ?? "new"}`}
+          key={category.key}
           category={category.key}
           kind={category.kind}
           inLabel={category.inLabel}
           outLabel={category.outLabel}
           items={items}
           today={bangkokToday()}
-          entry={editing}
-          listHref={listHref}
-          action={saveRegisterEntry.bind(null, editing?.id ?? null)}
+          action={postRegisterDocument}
         />
       </div>
-      {params.edit && !editing && (
-        <p className="mt-3 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-600">ไม่พบรายการที่จะแก้ไข (อาจถูกลบไปแล้ว หรืออยู่คนละหมวด)</p>
-      )}
 
       {/* balance per item */}
       <h3 className="mt-8 text-base font-semibold text-teal-950">ยอดคงเหลือแยกตามรายการ</h3>
@@ -263,6 +256,7 @@ export default async function StockRegisterPage({
           <thead>
             <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
               <th className="px-4 py-3">วันที่</th>
+              <th className="px-4 py-3">เลขที่เอกสาร</th>
               <th className="px-4 py-3">รหัส</th>
               <th className="px-4 py-3">รายการสินค้า</th>
               <th className="px-4 py-3">หน่วย</th>
@@ -282,6 +276,16 @@ export default async function StockRegisterPage({
               return (
                 <tr key={e.id} className={`border-t border-teal-100 hover:bg-teal-50 ${e.is_cancelled ? "bg-gray-50" : ""}`}>
                   <td data-label="วันที่" className={`whitespace-nowrap px-4 py-3 ${x || "text-teal-700"}`}>{thaiDate(e.entry_date, true)}</td>
+                  <td data-label="เลขที่เอกสาร" className="whitespace-nowrap px-4 py-3">
+                    <a
+                      href={`/admin/print/inventory/register-documents?doc=${encodeURIComponent(e.doc_number)}`}
+                      target="_blank"
+                      title="ดู / พิมพ์เอกสาร"
+                      className="font-medium text-teal-800 hover:text-orange-600"
+                    >
+                      {e.doc_number}
+                    </a>
+                  </td>
                   <td data-label="รหัส" className={`whitespace-nowrap px-4 py-3 font-medium ${x || "text-teal-800"}`}>{e.item_code}</td>
                   <td data-label="รายการสินค้า" className="px-4 py-3">
                     <span className={x || "text-teal-900"}>{e.item_name}</span>
@@ -313,19 +317,16 @@ export default async function StockRegisterPage({
                   {showValue && <td data-label="มูลค่าคงเหลือ" className={`whitespace-nowrap px-4 py-3 text-right font-medium ${e.is_cancelled ? "text-gray-400" : "text-teal-900"}`}>{e.is_cancelled ? "-" : formatMoney(e.balance_value)}</td>}
                   <td data-label="จัดการ" className="px-4 py-3">
                     <RowActions>
-                      {e.is_cancelled ? (
-                        <DisabledIconButton icon={faPenToSquare} label="รายการที่ยกเลิกแล้วแก้ไขไม่ได้ — ให้บันทึกรายการใหม่แทน" />
-                      ) : (
-                        <IconLinkButton href={`${catHref(category.key, { ...(q && { q }), ...(hideCancelled && { hide: "1" }), edit: e.id })}#entry-form`} icon={faPenToSquare} label={`แก้ไขรายการ ${e.item_code}`} />
-                      )}
+                      <IconLinkButton href={`/admin/print/inventory/register-documents?doc=${encodeURIComponent(e.doc_number)}`} icon={faPrint} label={`พิมพ์เอกสาร ${e.doc_number}`} newTab />
+                      <DisabledIconButton icon={faPenToSquare} label="แก้ไขไม่ได้ — ให้ยกเลิกเอกสารแล้วบันทึกใหม่" />
                       <CancelWithReasonButton
-                        action={cancelRegisterEntry.bind(null, e.id, listHref)}
-                        title={`ยกเลิกรายการ ${e.item_code} · ${e.item_name}`}
-                        description="รายการจะยังเก็บเป็นประวัติ แต่ไม่นับในยอดคงเหลือและมูลค่า ยกเลิกแล้วแก้ไขไม่ได้ ถ้าบันทึกผิดให้บันทึกรายการใหม่"
-                        label={`ยกเลิกรายการ ${e.item_code}`}
-                        submitLabel="ยืนยันยกเลิกรายการ"
+                        action={cancelRegisterDocument.bind(null, e.doc_number, listHref)}
+                        title={`ยกเลิกเอกสาร ${e.doc_number}`}
+                        description="ยกเลิกทั้งใบ (ทุกรายการในเอกสาร) เอกสารยังเก็บเป็นประวัติและพิมพ์ใบที่มีตรายกเลิกได้ แต่ไม่นับในยอดคงเหลือและมูลค่า"
+                        label={`ยกเลิกเอกสาร ${e.doc_number}`}
+                        submitLabel="ยืนยันยกเลิกทั้งใบ"
                         reasonPlaceholder="เช่น บันทึกผิด / บันทึกซ้ำ"
-                        disabledReason={e.is_cancelled ? "รายการนี้ยกเลิกแล้ว" : undefined}
+                        disabledReason={e.is_cancelled ? "เอกสารนี้ยกเลิกแล้ว" : undefined}
                       />
                     </RowActions>
                   </td>
@@ -334,7 +335,7 @@ export default async function StockRegisterPage({
             })}
             {entries.length === 0 && (
               <tr>
-                <td colSpan={showValue ? 12 : 8} className="px-4 py-6 text-center text-teal-400">
+                <td colSpan={showValue ? 13 : 9} className="px-4 py-6 text-center text-teal-400">
                   {q ? "ไม่พบรายการตามเงื่อนไขนี้" : "ยังไม่มีรายการในหมวดนี้"}
                 </td>
               </tr>

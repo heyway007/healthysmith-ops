@@ -40,6 +40,7 @@ export function DocHeader({
   number,
   date,
   extra,
+  showTitle = true,
 }: {
   company: Company | null;
   title: string;
@@ -48,6 +49,8 @@ export function DocHeader({
   date: string | null;
   /** extra rows for the number box, e.g. the production order a receipt belongs to */
   extra?: [label: string, value: React.ReactNode][];
+  /** false = only the number / date box on the right (the document shows its title in its own frame below) */
+  showTitle?: boolean;
 }) {
   return (
     <header className="grid grid-cols-[1fr_64mm] gap-6">
@@ -68,24 +71,44 @@ export function DocHeader({
           )}
         </div>
       </div>
-      <div>
-        <div className="border-2 border-black px-2 py-1.5 text-center font-bold">
-          <p className="text-[15px]">{title}</p>
-          <p className="text-[10px] tracking-wide">{titleEn}</p>
+      {showTitle ? (
+        <div>
+          <div className="border-2 border-black px-2 py-1.5 text-center font-bold">
+            <p className="text-[15px]">{title}</p>
+            <p className="text-[10px] tracking-wide">{titleEn}</p>
+          </div>
+          <dl className="mt-1.5 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 border-2 border-black px-3 py-2">
+            <dt className="text-[11px]">เลขที่ / No.</dt>
+            <dd className="text-[14px] font-bold">{number}</dd>
+            <dt className="text-[11px]">วันที่ / Date</dt>
+            <dd className="text-[13px]">{docDate(date)}</dd>
+            {extra?.map(([label, value]) => (
+              <div key={label} className="contents">
+                <dt className="text-[11px]">{label}</dt>
+                <dd className="text-[13px]">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <dl className="mt-1.5 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 border-2 border-black px-3 py-2">
-          <dt className="text-[11px]">เลขที่ / No.</dt>
-          <dd className="text-[14px] font-bold">{number}</dd>
-          <dt className="text-[11px]">วันที่ / Date</dt>
-          <dd className="text-[13px]">{docDate(date)}</dd>
+      ) : (
+        // number / date only: stacked, so the card is as tall as the company block beside it
+        <dl className="self-start border-2 border-black">
+          <div className="px-3 py-2">
+            <dt className="text-[10.5px] text-gray-600">เลขที่ / No.</dt>
+            <dd className="text-[17px] font-bold leading-tight">{number}</dd>
+          </div>
+          <div className="border-t border-black px-3 py-2">
+            <dt className="text-[10.5px] text-gray-600">วันที่ / Date</dt>
+            <dd className="text-[14px] font-semibold leading-tight">{docDate(date)}</dd>
+          </div>
           {extra?.map(([label, value]) => (
-            <div key={label} className="contents">
-              <dt className="text-[11px]">{label}</dt>
-              <dd className="text-[13px]">{value}</dd>
+            <div key={label} className="border-t border-black px-3 py-2">
+              <dt className="text-[10.5px] text-gray-600">{label}</dt>
+              <dd className="text-[13px] leading-tight">{value}</dd>
             </div>
           ))}
         </dl>
-      </div>
+      )}
     </header>
   );
 }

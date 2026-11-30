@@ -68,6 +68,7 @@ export const TABLE_GROUPS: { label: string; tables: Record<string, string> }[] =
       production_order_items: "รายการในใบผลิต",
       production_receipts: "รับสินค้าจากการผลิต",
       stock_movements: "เอกสารสต๊อก (รับเข้า / เบิก / ปรับยอด)",
+      stock_register_entries: "ทะเบียนสต๊อก",
     },
   },
   {

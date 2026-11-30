@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
     .in("category", keys)
     .order("entry_date")
     .order("created_at")
+    .order("line_no")
     .limit(10000);
   const filter = registerSearchFilter(q);
   if (filter) ledgerQuery = ledgerQuery.or(filter);
@@ -72,6 +73,7 @@ export async function GET(request: NextRequest) {
         name: `หมวด ${c.no} ${c.label}`.replace(/[\\/?*[\]:]/g, "-"),
         columns: [
           { header: "วันที่ทำรายการ", key: "date", width: 14 },
+          { header: "เลขที่เอกสาร", key: "doc", width: 14 },
           { header: "รหัสสินค้า / รหัสวัสดุ", key: "code", width: 20 },
           { header: "รายการสินค้า", key: "name", width: 34 },
           { header: "หน่วยนับ", key: "unit", width: 10 },
@@ -94,6 +96,7 @@ export async function GET(request: NextRequest) {
           .filter((e) => e.category === c.key)
           .map((e) => ({
             date: e.entry_date,
+            doc: e.doc_number,
             code: e.item_code,
             name: e.item_name,
             unit: e.unit,

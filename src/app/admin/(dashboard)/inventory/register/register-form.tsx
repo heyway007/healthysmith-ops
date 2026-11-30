@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleCheck, faSpinner, faTriangleExclamation, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faCircleCheck, faPlus, faPrint, faSpinner, faTrash, faTriangleExclamation, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { DateInput } from "@/components/ui/date-input";
 import { formCardClassName, secondaryButtonClassName, submitButtonClassName } from "@/lib/ui-classes";
 import { formatMoney } from "@/lib/thai-money";
@@ -14,29 +12,20 @@ import type { RegisterResult } from "./actions";
 
 export type KnownItem = { name: string; unit: string; price: number; balance: number };
 
-export type EntryDraft = {
-  id: string;
-  entry_date: string;
-  item_code: string;
-  item_name: string;
-  unit: string;
-  qty_in: number;
-  qty_out: number;
-  unit_price: number;
-  note: string | null;
-};
+type Line = { key: number; code: string; name: string; unit: string; qtyIn: string; qtyOut: string; price: string };
 
 const inputClass =
   "mt-1 w-full rounded-lg border border-teal-300 px-3 py-2 text-sm transition-shadow focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100";
 const labelClass = "block text-sm font-medium text-teal-800";
 
-const numText = (n: number | undefined) => (n ? String(n) : "");
+const blankLine = (key: number): Line => ({ key, code: "", name: "", unit: "", qtyIn: "", qtyOut: "", price: "" });
 
 /**
- * Entry form of the stock register. Saves through the server action by hand so
- * that the page stays where it is: a green "saved" message and the form is
- * cleared for the next line (the date is kept); a failure pops a red alert and
- * keeps what was typed. Editing a line returns to the list when saved.
+ * Entry form of the stock register: one document = one category, one date, any
+ * number of item lines and one remark. Saves through the server action by hand
+ * so the page stays where it is: a green "saved" message (with the document
+ * number and a print link) and the form is cleared for the next document (the
+ * date is kept); a failure pops a red alert and keeps what was typed.
  */
 export function RegisterForm({
   category,
@@ -45,8 +34,6 @@ export function RegisterForm({
   outLabel,
   items,
   today,
-  entry,
-  listHref,
   action,
 }: {
   category: string;
@@ -56,50 +43,53 @@ export function RegisterForm({
   /** items already in this category, by code -- for autocomplete and the balance preview */
   items: Record<string, KnownItem>;
   today: string;
-  entry?: EntryDraft;
-  /** where to go back to after editing / cancelling */
-  listHref: string;
   action: (formData: FormData) => Promise<RegisterResult>;
 }) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<string | null>(null);
+  const [saved, setSaved] = useState<{ message: string; doc?: string } | null>(null);
 
-  const [code, setCode] = useState(entry?.item_code ?? "");
-  const [name, setName] = useState(entry?.item_name ?? "");
-  const [unit, setUnit] = useState(entry?.unit ?? "");
-  const [qtyIn, setQtyIn] = useState(numText(entry?.qty_in));
-  const [qtyOut, setQtyOut] = useState(numText(entry?.qty_out));
-  const [price, setPrice] = useState(entry ? String(entry.unit_price) : "");
-  const [note, setNote] = useState(entry?.note ?? "");
+  // line keys count up from 0 (also used in the field ids, so they must be the same on server and client)
+  const nextKey = useRef(1);
+  const [lines, setLines] = useState<Line[]>(() => [blankLine(0)]);
+  const [note, setNote] = useState("");
 
   useEffect(() => {
     if (!saved) return;
-    const t = setTimeout(() => setSaved(null), 5000);
+    const t = setTimeout(() => setSaved(null), 8000);
     return () => clearTimeout(t);
   }, [saved]);
 
-  const known = items[code.trim().toUpperCase()];
+  const update = (key: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
 
   // Picking an item that's already in the register fills in the rest.
-  const changeCode = (value: string) => {
-    setCode(value);
+  const changeCode = (key: number, value: string) => {
     const hit = items[value.trim().toUpperCase()];
-    if (hit && !entry) {
-      setName(hit.name);
-      setUnit(hit.unit);
-      if (price === "") setPrice(String(hit.price));
-    }
+    setLines((ls) =>
+      ls.map((l) =>
+        l.key !== key
+          ? l
+          : hit
+            ? { ...l, code: value, name: hit.name, unit: hit.unit, price: l.price === "" ? String(hit.price) : l.price }
+            : { ...l, code: value },
+      ),
+    );
   };
 
-  const inN = Number(qtyIn) || 0;
-  const outN = Number(qtyOut) || 0;
-  const priceN = Number(price) || 0;
-  // balance of this item once this line is saved (an edited line's old effect is taken out first)
-  const before = (known?.balance ?? 0) - (entry && known && entry.item_code === code.trim().toUpperCase() ? entry.qty_in - entry.qty_out : 0);
-  const after = before + inN - outN;
-  const showPreview = code.trim() !== "" && (inN > 0 || outN > 0);
+  // running balance per item over the lines of this document
+  const running = new Map<string, number>();
+  const previews = lines.map((l) => {
+    const code = l.code.trim().toUpperCase();
+    const inN = Number(l.qtyIn) || 0;
+    const outN = Number(l.qtyOut) || 0;
+    if (!code || (inN === 0 && outN === 0)) return null;
+    const before = running.get(code) ?? items[code]?.balance ?? 0;
+    const after = before + inN - outN;
+    running.set(code, after);
+    return { before, after, valueIn: inN * (Number(l.price) || 0), valueOut: outN * (Number(l.price) || 0) };
+  });
+  const totalIn = previews.reduce((s, p) => s + (p?.valueIn ?? 0), 0);
+  const totalOut = previews.reduce((s, p) => s + (p?.valueOut ?? 0), 0);
 
   return (
     <>
@@ -111,7 +101,18 @@ export function RegisterForm({
           <FontAwesomeIcon icon={faCircleCheck} className="mt-0.5 shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="font-semibold">บันทึกสำเร็จ</p>
-            <p className="mt-0.5 break-words">{saved}</p>
+            <p className="mt-0.5 break-words">{saved.message}</p>
+            {saved.doc && (
+              <a
+                href={`/admin/print/inventory/register-documents?doc=${encodeURIComponent(saved.doc)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 inline-flex items-center gap-1.5 font-medium underline"
+              >
+                <FontAwesomeIcon icon={faPrint} className="text-xs" />
+                พิมพ์เอกสาร
+              </a>
+            )}
           </div>
           <button type="button" onClick={() => setSaved(null)} aria-label="ปิด" className="shrink-0 text-emerald-400 hover:text-emerald-700">
             <FontAwesomeIcon icon={faXmark} />
@@ -140,6 +141,12 @@ export function RegisterForm({
           e.preventDefault();
           if (pending) return;
           const data = new FormData(e.currentTarget);
+          data.set(
+            "lines",
+            JSON.stringify(
+              lines.map((l) => ({ item_code: l.code, item_name: l.name, unit: l.unit, qty_in: l.qtyIn, qty_out: l.qtyOut, unit_price: l.price })),
+            ),
+          );
           setError(null);
           setSaved(null);
           startTransition(async () => {
@@ -149,17 +156,8 @@ export function RegisterForm({
                 setError(res.error);
                 return;
               }
-              if (entry) {
-                router.replace(`${listHref}${listHref.includes("?") ? "&" : "?"}updated=1`);
-                return;
-              }
-              setSaved(res?.message ?? "บันทึกแล้ว");
-              setCode("");
-              setName("");
-              setUnit("");
-              setQtyIn("");
-              setQtyOut("");
-              setPrice("");
+              setSaved({ message: res?.message ?? "บันทึกแล้ว", doc: res?.doc });
+              setLines([blankLine(nextKey.current++)]);
               setNote("");
             } catch {
               setError("เชื่อมต่อไม่ได้ ลองบันทึกอีกครั้ง");
@@ -173,156 +171,177 @@ export function RegisterForm({
             <label className={labelClass} htmlFor="entry_date">
               วันที่ทำรายการ
             </label>
-            <DateInput id="entry_date" name="entry_date" required defaultValue={entry?.entry_date ?? today} className={inputClass} />
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="item_code">
-              รหัสสินค้า / รหัสวัสดุ
-            </label>
-            <input
-              id="item_code"
-              name="item_code"
-              required
-              value={code}
-              onChange={(e) => changeCode(e.target.value)}
-              list="register-items"
-              autoComplete="off"
-              placeholder="พิมพ์รหัส หรือเลือกจากรายการเดิม"
-              className={inputClass}
-            />
-            <datalist id="register-items">
-              {Object.entries(items).map(([c, i]) => (
-                <option key={c} value={c}>
-                  {i.name}
-                </option>
-              ))}
-            </datalist>
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="item_name">
-              รายการสินค้า
-            </label>
-            <input
-              id="item_name"
-              name="item_name"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoComplete="off"
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="unit">
-              หน่วยนับ
-            </label>
-            <input
-              id="unit"
-              name="unit"
-              required
-              value={unit}
-              onChange={(e) => setUnit(e.target.value)}
-              list="register-units"
-              autoComplete="off"
-              placeholder="ชิ้น, กล่อง, กิโลกรัม ฯลฯ"
-              className={inputClass}
-            />
-            <datalist id="register-units">
-              {UNIT_SUGGESTIONS.map((u) => (
-                <option key={u} value={u} />
-              ))}
-            </datalist>
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="qty_in">
-              {inLabel}
-            </label>
-            <input
-              id="qty_in"
-              name="qty_in"
-              type="number"
-              step="any"
-              min="0"
-              inputMode="decimal"
-              value={qtyIn}
-              onChange={(e) => setQtyIn(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="qty_out">
-              {outLabel}
-            </label>
-            <input
-              id="qty_out"
-              name="qty_out"
-              type="number"
-              step="any"
-              min="0"
-              inputMode="decimal"
-              value={qtyOut}
-              onChange={(e) => setQtyOut(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="unit_price">
-              ราคาต่อหน่วย (ก่อน VAT){kind === "stock" ? "" : " — ไม่บังคับ"}
-            </label>
-            <input
-              id="unit_price"
-              name="unit_price"
-              type="number"
-              step="any"
-              min="0"
-              inputMode="decimal"
-              required={kind === "stock"}
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-
-          <div className="sm:col-span-2 lg:col-span-3">
-            <label className={labelClass} htmlFor="note">
-              หมายเหตุ
-            </label>
-            <textarea
-              id="note"
-              name="note"
-              rows={3}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              className={`${inputClass} resize-y`}
-            />
+            <DateInput id="entry_date" name="entry_date" required defaultValue={today} className={inputClass} />
           </div>
         </div>
 
-        {showPreview && (
-          <dl className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-teal-50 px-4 py-3 text-sm sm:grid-cols-4">
-            <div>
-              <dt className="text-xs text-teal-600">มูลค่ารับเข้า</dt>
-              <dd className="font-semibold text-teal-900">{formatMoney(inN * priceN)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-teal-600">มูลค่าจ่ายออก</dt>
-              <dd className="font-semibold text-teal-900">{formatMoney(outN * priceN)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-teal-600">คงเหลือก่อนรายการนี้</dt>
-              <dd className="font-semibold text-teal-900">
-                {formatQty(before)} {unit}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-teal-600">คงเหลือหลังบันทึก</dt>
-              <dd className={`font-semibold ${after < 0 ? "text-rose-600" : "text-emerald-700"}`}>
-                {formatQty(after)} {unit}
-                {after < 0 && <span className="ml-1 text-xs font-normal">(ติดลบ — บันทึกไม่ได้)</span>}
-              </dd>
-            </div>
-          </dl>
+        <datalist id="register-items">
+          {Object.entries(items).map(([c, i]) => (
+            <option key={c} value={c}>
+              {i.name}
+            </option>
+          ))}
+        </datalist>
+        <datalist id="register-units">
+          {UNIT_SUGGESTIONS.map((u) => (
+            <option key={u} value={u} />
+          ))}
+        </datalist>
+
+        <div className="mt-5 space-y-3">
+          {lines.map((l, n) => {
+            const pv = previews[n];
+            return (
+              <div key={l.key} className="rounded-xl border border-teal-100 bg-white p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-teal-500">รายการที่ {n + 1}</p>
+                  {lines.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}
+                      title="ลบรายการนี้ออกจากเอกสาร"
+                      aria-label={`ลบรายการที่ ${n + 1}`}
+                      className="flex h-[30px] w-[30px] items-center justify-center rounded-full border border-orange-200 text-orange-500 hover:border-orange-400 hover:bg-orange-50"
+                    >
+                      <FontAwesomeIcon icon={faTrash} />
+                    </button>
+                  )}
+                </div>
+                <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div>
+                    <label className={labelClass} htmlFor={`code-${l.key}`}>
+                      รหัสสินค้า / รหัสวัสดุ
+                    </label>
+                    <input
+                      id={`code-${l.key}`}
+                      required
+                      value={l.code}
+                      onChange={(e) => changeCode(l.key, e.target.value)}
+                      list="register-items"
+                      autoComplete="off"
+                      placeholder="พิมพ์รหัส หรือเลือกจากรายการเดิม"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="lg:col-span-2">
+                    <label className={labelClass} htmlFor={`name-${l.key}`}>
+                      รายการสินค้า
+                    </label>
+                    <input
+                      id={`name-${l.key}`}
+                      required
+                      value={l.name}
+                      onChange={(e) => update(l.key, { name: e.target.value })}
+                      autoComplete="off"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass} htmlFor={`unit-${l.key}`}>
+                      หน่วยนับ
+                    </label>
+                    <input
+                      id={`unit-${l.key}`}
+                      required
+                      value={l.unit}
+                      onChange={(e) => update(l.key, { unit: e.target.value })}
+                      list="register-units"
+                      autoComplete="off"
+                      placeholder="ชิ้น, กล่อง, กิโลกรัม ฯลฯ"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass} htmlFor={`in-${l.key}`}>
+                      {inLabel}
+                    </label>
+                    <input
+                      id={`in-${l.key}`}
+                      type="number"
+                      step="any"
+                      min="0"
+                      inputMode="decimal"
+                      value={l.qtyIn}
+                      onChange={(e) => update(l.key, { qtyIn: e.target.value })}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass} htmlFor={`out-${l.key}`}>
+                      {outLabel}
+                    </label>
+                    <input
+                      id={`out-${l.key}`}
+                      type="number"
+                      step="any"
+                      min="0"
+                      inputMode="decimal"
+                      value={l.qtyOut}
+                      onChange={(e) => update(l.key, { qtyOut: e.target.value })}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="lg:col-span-2">
+                    <label className={labelClass} htmlFor={`price-${l.key}`}>
+                      ราคาต่อหน่วย (ก่อน VAT){kind === "stock" ? "" : " — ไม่บังคับ"}
+                    </label>
+                    <input
+                      id={`price-${l.key}`}
+                      type="number"
+                      step="any"
+                      min="0"
+                      inputMode="decimal"
+                      required={kind === "stock"}
+                      value={l.price}
+                      onChange={(e) => update(l.key, { price: e.target.value })}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+                {pv && (
+                  <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-800">
+                    {kind === "stock" && (
+                      <>
+                        <span>มูลค่ารับเข้า {formatMoney(pv.valueIn)}</span>
+                        <span>มูลค่าจ่ายออก {formatMoney(pv.valueOut)}</span>
+                      </>
+                    )}
+                    <span>
+                      คงเหลือก่อน {formatQty(pv.before)} {l.unit}
+                    </span>
+                    <span className={pv.after < 0 ? "font-semibold text-rose-600" : "font-semibold text-emerald-700"}>
+                      คงเหลือหลังบันทึก {formatQty(pv.after)} {l.unit}
+                      {pv.after < 0 && " (ติดลบ — บันทึกไม่ได้)"}
+                    </span>
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setLines((ls) => [...ls, blankLine(nextKey.current++)])}
+          className={`${secondaryButtonClassName} mt-3 inline-flex items-center gap-2`}
+        >
+          <FontAwesomeIcon icon={faPlus} />
+          เพิ่มรายการสินค้าในเอกสาร
+        </button>
+
+        {kind === "stock" && lines.length > 1 && (totalIn > 0 || totalOut > 0) && (
+          <p className="mt-3 text-sm text-teal-800">
+            รวมทั้งเอกสาร: มูลค่ารับเข้า <span className="font-semibold">{formatMoney(totalIn)}</span> · มูลค่าจ่ายออก{" "}
+            <span className="font-semibold">{formatMoney(totalOut)}</span>
+          </p>
         )}
+
+        <div className="mt-5">
+          <label className={labelClass} htmlFor="note">
+            หมายเหตุ
+          </label>
+          <textarea id="note" name="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} className={`${inputClass} resize-y`} />
+        </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-teal-100 pt-5">
           <button
@@ -336,17 +355,11 @@ export function RegisterForm({
                 <FontAwesomeIcon icon={faSpinner} spin />
                 กำลังบันทึก...
               </>
-            ) : entry ? (
-              "บันทึกการแก้ไข"
             ) : (
-              "เพิ่มรายการ"
+              "บันทึกเอกสาร"
             )}
           </button>
-          {entry && (
-            <Link href={listHref} className={secondaryButtonClassName}>
-              ยกเลิก
-            </Link>
-          )}
+          <p className="text-xs text-teal-500">บันทึกแล้วแก้ไขไม่ได้ — ถ้าผิดให้ยกเลิกเอกสารแล้วบันทึกใหม่</p>
         </div>
       </form>
     </>

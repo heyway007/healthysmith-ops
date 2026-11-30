@@ -2420,6 +2420,8 @@ export interface Database {
           cancelled_at: string | null;
           cancelled_by_email: string | null;
           cancel_reason: string | null;
+          doc_number: string;
+          line_no: number;
         };
         Insert: {
           id?: string;
@@ -2439,6 +2441,8 @@ export interface Database {
           cancelled_at?: string | null;
           cancelled_by_email?: string | null;
           cancel_reason?: string | null;
+          doc_number: string;
+          line_no?: number;
         };
         Update: {
           id?: string;
@@ -2458,6 +2462,8 @@ export interface Database {
           cancelled_at?: string | null;
           cancelled_by_email?: string | null;
           cancel_reason?: string | null;
+          doc_number?: string;
+          line_no?: number;
         };
         Relationships: [];
       };
@@ -2762,8 +2768,12 @@ export interface Database {
         Args: { p_type: string; p_date: string | null; p_ref_no: string | null; p_note: string | null; p_lines: Json };
         Returns: string;
       };
-      cancel_stock_register_entry: {
-        Args: { p_id: string; p_reason: string };
+      post_stock_register_document: {
+        Args: { p_category: string; p_date: string; p_note: string | null; p_lines: Json };
+        Returns: string;
+      };
+      cancel_stock_register_document: {
+        Args: { p_doc: string; p_reason: string };
         Returns: undefined;
       };
       cancel_stock_document: {
