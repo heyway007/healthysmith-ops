@@ -150,26 +150,40 @@ export default async function PrintStockRegisterPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {(ledger ?? []).map((e) => (
-                    <tr key={e.id} className={`print-avoid-break ${e.is_cancelled ? "text-gray-500 line-through" : ""}`}>
-                      <td className="whitespace-nowrap text-center">{docDate(e.entry_date)}</td>
-                      <td>{e.item_code}</td>
-                      <td>
-                        {e.item_name}
-                        {e.is_cancelled && <span className="block text-[10px] no-underline">ยกเลิก: {e.cancel_reason}</span>}
-                        {showValue && e.note && <span className="block text-[10px]">{e.note}</span>}
-                      </td>
-                      <td className="text-center">{e.unit}</td>
-                      <td className={num}>{e.qty_in > 0 ? formatQty(e.qty_in) : ""}</td>
-                      <td className={num}>{e.qty_out > 0 ? formatQty(e.qty_out) : ""}</td>
-                      <td className={`${num} font-semibold`}>{e.is_cancelled ? "" : formatQty(e.balance_qty)}</td>
-                      {showValue && <td className={num}>{price(e.unit_price)}</td>}
-                      {showValue && <td className={num}>{e.qty_in > 0 ? formatMoney(e.value_in) : ""}</td>}
-                      {showValue && <td className={num}>{e.qty_out > 0 ? formatMoney(e.value_out) : ""}</td>}
-                      {showValue && <td className={num}>{e.is_cancelled ? "" : formatMoney(e.balance_value)}</td>}
-                      {!showValue && <td className="whitespace-pre-line text-[11px]">{e.note}</td>}
-                    </tr>
-                  ))}
+                  {(ledger ?? []).map((e) => {
+                    // a cancelled line is struck through, except its red "ยกเลิก" mark and reason
+                    const strike = e.is_cancelled ? "line-through text-gray-500" : "";
+                    return (
+                      <tr key={e.id} className="print-avoid-break">
+                        <td className={`whitespace-nowrap text-center ${strike}`}>{docDate(e.entry_date)}</td>
+                        <td className={strike}>{e.item_code}</td>
+                        <td>
+                          <span className={strike}>{e.item_name}</span>
+                          {e.is_cancelled && (
+                            <>
+                              <span className="ml-2 inline-block rounded border-2 border-rose-600 px-1.5 text-[11px] font-bold leading-tight text-rose-600">
+                                ยกเลิก
+                              </span>
+                              <span className="block text-[10px] text-rose-600">
+                                เหตุผล: {e.cancel_reason}
+                                {e.cancelled_at && ` · ${docDate(e.cancelled_at)}`}
+                              </span>
+                            </>
+                          )}
+                          {showValue && e.note && <span className="block text-[10px]">{e.note}</span>}
+                        </td>
+                        <td className={`text-center ${strike}`}>{e.unit}</td>
+                        <td className={`${num} ${strike}`}>{e.qty_in > 0 ? formatQty(e.qty_in) : ""}</td>
+                        <td className={`${num} ${strike}`}>{e.qty_out > 0 ? formatQty(e.qty_out) : ""}</td>
+                        <td className={`${num} font-semibold`}>{e.is_cancelled ? "" : formatQty(e.balance_qty)}</td>
+                        {showValue && <td className={`${num} ${strike}`}>{price(e.unit_price)}</td>}
+                        {showValue && <td className={`${num} ${strike}`}>{e.qty_in > 0 ? formatMoney(e.value_in) : ""}</td>}
+                        {showValue && <td className={`${num} ${strike}`}>{e.qty_out > 0 ? formatMoney(e.value_out) : ""}</td>}
+                        {showValue && <td className={num}>{e.is_cancelled ? "" : formatMoney(e.balance_value)}</td>}
+                        {!showValue && <td className="whitespace-pre-line text-[11px]">{e.note}</td>}
+                      </tr>
+                    );
+                  })}
                   {(ledger ?? []).length === 0 && (
                     <tr>
                       <td colSpan={showValue ? 11 : 8} className="text-center text-gray-500">
@@ -179,6 +193,9 @@ export default async function PrintStockRegisterPage({
                   )}
                 </tbody>
               </table>
+            )}
+            {view === "movements" && (ledger ?? []).some((e) => e.is_cancelled) && (
+              <p className="mt-2 text-[11px] text-rose-600">* รายการที่ระบุ &quot;ยกเลิก&quot; ไม่นับรวมในยอดคงเหลือและมูลค่า</p>
             )}
 
             <DocSignatures labels={["ผู้บันทึก", "ผู้ตรวจสอบ", "ผู้อนุมัติ"]} />
