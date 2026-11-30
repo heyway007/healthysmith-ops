@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const [roles, perms] = await Promise.all([getCurrentRoles(), getDocPermissions()]);
   if (!canAccess(roles, ["sales"]) || !canDoc(perms, "view")) return new Response("ไม่มีสิทธิ์", { status: 403 });
 
-  const f = parseDocFilters(Object.fromEntries(request.nextUrl.searchParams));
+  const f = parseDocFilters(Object.fromEntries(request.nextUrl.searchParams), "all");
   const supabase = await createClient();
   let query = supabase
     .from("tax_invoice_list")
@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
   const { data: invoices } = await query;
   const list = invoices ?? [];
   const numberById = new Map(list.map((t) => [t.id, t.tax_invoice_number]));
+  const statusById = new Map(list.map((t) => [t.id, statusLabel(t)]));
 
   const items = [];
   for (let i = 0; i < list.length; i += 200) {
@@ -53,9 +54,13 @@ export async function GET(request: NextRequest) {
         { header: "เลขประจำตัวผู้เสียภาษี", key: "tax_id", width: 16 },
         { header: "สาขา", key: "branch", width: 14 },
         { header: "ที่อยู่", key: "address", width: 40 },
+        // Cancelled invoices stay in the list (their number is used and never
+        // reused, so leaving them out would look like a gap in the numbers)
+        // but count as 0, like on the VAT sales report.
         { header: "มูลค่าก่อน VAT", key: "net", money: true },
         { header: "VAT 7%", key: "vat", money: true },
         { header: "ยอดรวม", key: "total", money: true },
+        { header: "ยอดเดิมก่อนยกเลิก", key: "cancelled_total", money: true, width: 18 },
         { header: "สถานะ", key: "status", width: 14 },
         { header: "เหตุผลยกเลิก", key: "cancel_reason", width: 28 },
         { header: "ยกเลิกโดย", key: "cancelled_by", width: 24 },
@@ -73,9 +78,10 @@ export async function GET(request: NextRequest) {
         tax_id: t.buyer_tax_id,
         branch: t.buyer_branch,
         address: t.buyer_address,
-        net: Math.round((t.total_amount - t.vat_amount) * 100) / 100,
-        vat: t.vat_amount,
-        total: t.total_amount,
+        net: t.is_cancelled ? 0 : Math.round((t.total_amount - t.vat_amount) * 100) / 100,
+        vat: t.is_cancelled ? 0 : t.vat_amount,
+        total: t.is_cancelled ? 0 : t.total_amount,
+        cancelled_total: t.is_cancelled ? t.total_amount : null,
         status: statusLabel(t),
         cancel_reason: t.cancel_reason ?? t.cancel_request_reason,
         cancelled_by: t.cancelled_by,
@@ -91,6 +97,7 @@ export async function GET(request: NextRequest) {
       name: "รายการสินค้า",
       columns: [
         { header: "เลขที่ใบกำกับ", key: "number", width: 14 },
+        { header: "สถานะใบกำกับ", key: "status", width: 14 },
         { header: "ลำดับ", key: "seq", width: 8 },
         { header: "รายการ", key: "description", width: 40 },
         { header: "จำนวน", key: "quantity", width: 10 },
@@ -100,6 +107,7 @@ export async function GET(request: NextRequest) {
       ],
       rows: items.map((i) => ({
         number: numberById.get(i.tax_invoice_id),
+        status: statusById.get(i.tax_invoice_id),
         seq: i.sort_order,
         description: i.description,
         quantity: i.quantity,

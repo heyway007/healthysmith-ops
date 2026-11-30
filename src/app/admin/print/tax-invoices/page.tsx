@@ -41,7 +41,7 @@ export default async function PrintTaxInvoicesPage({
     }
   } else if (params.month || params.from || params.to) {
     // "Print everything shown": the same filters as the list.
-    const f = parseDocFilters(params);
+    const f = parseDocFilters(params, "all");
     let query = supabase.from("tax_invoice_list").select("*").gte("issue_date", f.from).lte("issue_date", f.to).limit(MAX);
     if (f.status === "active") query = query.eq("is_cancelled", false);
     if (f.status === "cancelled") query = query.eq("is_cancelled", true);

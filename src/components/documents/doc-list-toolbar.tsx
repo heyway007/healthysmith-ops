@@ -88,9 +88,9 @@ export function DocListToolbar({
           <label className="block text-xs font-medium text-teal-700" htmlFor="status">
             สถานะ
           </label>
-          <select id="status" name="status" defaultValue={f.status === "active" ? "" : f.status} className={selectClassName}>
+          <select id="status" name="status" defaultValue={f.status === f.defaultStatus ? "" : f.status} className={selectClassName}>
             {DOC_STATUS_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value === "active" ? "" : o.value}>
+              <option key={o.value} value={o.value === f.defaultStatus ? "" : o.value}>
                 {o.label}
               </option>
             ))}

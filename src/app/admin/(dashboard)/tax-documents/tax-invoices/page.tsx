@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Pagination } from "@/components/ui/pagination";
 import { getPaging, paginate } from "@/lib/pagination";
@@ -16,12 +17,13 @@ import { DisabledIconButton, RowActions } from "@/components/ui/row-actions";
 import { requestCancel } from "../doc-actions";
 import { SelectAllCheckbox } from "@/components/ui/select-all-checkbox";
 import { DocListActions, DocListToolbar, StatusTag } from "@/components/documents/doc-list-toolbar";
+import { NumberContinuity, numberPrefixes } from "./number-continuity";
 
 const BASE = "/admin/tax-documents/tax-invoices";
 
 export default async function TaxInvoicesPage({ searchParams }: { searchParams: Promise<DocListParams & { page?: string; size?: string }> }) {
   const sp = await searchParams;
-  const f = parseDocFilters(sp);
+  const f = parseDocFilters(sp, "all");
   const paging = await getPaging(sp);
   const supabase = await createClient();
 
@@ -41,6 +43,7 @@ export default async function TaxInvoicesPage({ searchParams }: { searchParams: 
   const [{ data: invoices }, perms] = await Promise.all([query, getDocPermissions()]);
 
   const active = (invoices ?? []).filter((t) => !t.is_cancelled);
+  const cancelledCount = (invoices ?? []).length - active.length;
   const total = active.reduce((s, t) => s + t.total_amount, 0);
   const vat = active.reduce((s, t) => s + t.vat_amount, 0);
 
@@ -67,10 +70,15 @@ export default async function TaxInvoicesPage({ searchParams }: { searchParams: 
         searchPlaceholder="เลขที่ / ชื่อ / เลขภาษี / เลขออเดอร์"
         stats={[
           { label: "จำนวนใบ (ใช้งาน)", value: active.length.toLocaleString() },
+          { label: "ยกเลิก (ยอดไม่นับ)", value: cancelledCount.toLocaleString() },
           { label: "ยอดรวม VAT", value: `฿${formatMoney(total)}` },
           { label: "ภาษีขาย", value: `฿${formatMoney(vat)}` },
         ]}
       />
+
+      <Suspense fallback={null}>
+        <NumberContinuity prefixes={numberPrefixes((invoices ?? []).map((t) => t.tax_invoice_number))} />
+      </Suspense>
 
       <form method="get" action="/admin/print/tax-invoices" target="_blank" className="mt-4">
         <div className="mb-3 flex flex-wrap items-center gap-3">
