@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { PAGE_SIZES, PAGE_SIZE_COOKIE } from "@/lib/page-sizes";
 
 // One-off messages that shouldn't follow the user to the next page.
-const TRANSIENT = ["saved", "cancelled", "error", "notice", "received"];
+const TRANSIENT = ["saved", "cancelled", "error", "notice", "received", "updated", "edit"];
 
 const pill = "rounded-full px-3 py-1.5 text-xs font-medium sm:py-1";
 const pillOn = "bg-teal-700 text-white";

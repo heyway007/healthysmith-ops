@@ -2401,6 +2401,66 @@ export interface Database {
         };
         Relationships: [];
       };
+      stock_register_entries: {
+        Row: {
+          id: string;
+          category: string;
+          entry_date: string;
+          item_code: string;
+          item_name: string;
+          unit: string;
+          qty_in: number;
+          qty_out: number;
+          unit_price: number;
+          note: string | null;
+          created_by_email: string | null;
+          created_at: string;
+          updated_at: string;
+          is_cancelled: boolean;
+          cancelled_at: string | null;
+          cancelled_by_email: string | null;
+          cancel_reason: string | null;
+        };
+        Insert: {
+          id?: string;
+          category: string;
+          entry_date?: string;
+          item_code: string;
+          item_name: string;
+          unit: string;
+          qty_in?: number;
+          qty_out?: number;
+          unit_price?: number;
+          note?: string | null;
+          created_by_email?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          is_cancelled?: boolean;
+          cancelled_at?: string | null;
+          cancelled_by_email?: string | null;
+          cancel_reason?: string | null;
+        };
+        Update: {
+          id?: string;
+          category?: string;
+          entry_date?: string;
+          item_code?: string;
+          item_name?: string;
+          unit?: string;
+          qty_in?: number;
+          qty_out?: number;
+          unit_price?: number;
+          note?: string | null;
+          created_by_email?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          is_cancelled?: boolean;
+          cancelled_at?: string | null;
+          cancelled_by_email?: string | null;
+          cancel_reason?: string | null;
+        };
+        Relationships: [];
+      };
       stock_document_cancellations: {
         Row: {
           doc_number: string;
@@ -2519,6 +2579,32 @@ export interface Database {
           order_count: number | null;
           order_refs: string | null;
           channel_names: string | null;
+        };
+        Relationships: [];
+      };
+      stock_register_ledger: {
+        Row: Database["public"]["Tables"]["stock_register_entries"]["Row"] & {
+          value_in: number;
+          value_out: number;
+          balance_qty: number;
+          balance_value: number;
+        };
+        Relationships: [];
+      };
+      stock_register_balances: {
+        Row: {
+          category: string;
+          item_code: string;
+          item_name: string;
+          unit: string;
+          last_unit_price: number;
+          qty_in: number;
+          qty_out: number;
+          balance_qty: number;
+          value_in: number;
+          value_out: number;
+          balance_value: number;
+          last_entry_date: string;
         };
         Relationships: [];
       };
@@ -2675,6 +2761,10 @@ export interface Database {
       post_stock_movements: {
         Args: { p_type: string; p_date: string | null; p_ref_no: string | null; p_note: string | null; p_lines: Json };
         Returns: string;
+      };
+      cancel_stock_register_entry: {
+        Args: { p_id: string; p_reason: string };
+        Returns: undefined;
       };
       cancel_stock_document: {
         Args: { p_doc_number: string; p_reason: string };

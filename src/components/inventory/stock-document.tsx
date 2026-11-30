@@ -6,6 +6,12 @@ import type { Database } from "@/types/database.types";
 
 type Company = Database["public"]["Tables"]["companies"]["Row"];
 
+/** 00000 = สำนักงานใหญ่, otherwise สาขาที่ NNNNN */
+function companyBranch(code: string | null | undefined) {
+  if (!code || /^0+$/.test(code)) return "สำนักงานใหญ่";
+  return `สาขาที่ ${code}`;
+}
+
 /** 2026-10-21 -> 21/10/2569 */
 export function docDate(iso: string | null | undefined) {
   if (!iso) return "";
@@ -51,9 +57,15 @@ export function DocHeader({
           <img src={company.logo_url} alt="" className="h-16 w-auto max-w-32 shrink-0 object-contain" />
         )}
         <div>
-          <p className="text-[16px] font-semibold">{company?.name ?? ""}</p>
+          <p className="text-[16px] font-semibold">
+            {company?.name ?? ""}
+            {company && ` (${companyBranch(company.branch_code)})`}
+          </p>
           {company?.address && <p className="whitespace-pre-line">{company.address}</p>}
-          {company?.phone && <p>โทร {company.phone}</p>}
+          {company && <p>เลขประจำตัวผู้เสียภาษีอากร&nbsp;&nbsp;{company.tax_id ?? "-"}</p>}
+          {(company?.phone || company?.email) && (
+            <p>{[company.phone && `โทร ${company.phone}`, company.email && `อีเมล ${company.email}`].filter(Boolean).join(" · ")}</p>
+          )}
         </div>
       </div>
       <div>
