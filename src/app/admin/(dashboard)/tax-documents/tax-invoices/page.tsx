@@ -33,12 +33,13 @@ export default async function TaxInvoicesPage({ searchParams }: { searchParams: 
     .gte("issue_date", f.from)
     .lte("issue_date", f.to)
     .order("tax_invoice_number", { ascending: true })
+    .order("created_at", { ascending: true }) // a number can appear twice (cancelled, then re-used): oldest first
     .limit(2000);
   if (f.status === "active") query = query.eq("is_cancelled", false);
   if (f.status === "cancelled") query = query.eq("is_cancelled", true);
   if (f.status === "pending") query = query.eq("is_cancelled", false).not("cancel_requested_at", "is", null);
   if (f.q) {
-    query = query.or(["tax_invoice_number", "buyer_name", "buyer_tax_id", "order_refs"].map((c) => `${c}.ilike.*${f.q}*`).join(","));
+    query = query.or(["tax_invoice_number", "doc_uid", "buyer_name", "buyer_tax_id", "order_refs"].map((c) => `${c}.ilike.*${f.q}*`).join(","));
   }
   const [{ data: invoices }, perms] = await Promise.all([query, getDocPermissions()]);
 
@@ -67,7 +68,7 @@ export default async function TaxInvoicesPage({ searchParams }: { searchParams: 
       <DocListToolbar
         basePath={BASE}
         filters={f}
-        searchPlaceholder="เลขที่ / ชื่อ / เลขภาษี / เลขออเดอร์"
+        searchPlaceholder="เลขที่ / รหัสเอกสาร / ชื่อ / เลขภาษี / เลขออเดอร์"
         stats={[
           { label: "จำนวนใบ (ใช้งาน)", value: active.length.toLocaleString() },
           { label: "ยกเลิก (ยอดไม่นับ)", value: cancelledCount.toLocaleString() },
@@ -94,13 +95,14 @@ export default async function TaxInvoicesPage({ searchParams }: { searchParams: 
           <DocListActions basePath={BASE} printPath="/admin/print/tax-invoices" filters={f} count={(invoices ?? []).length} />
         </div>
         <div className="overflow-x-auto rounded-2xl border border-teal-100 bg-white shadow-sm">
-          <table className="stack-table w-full text-sm md:min-w-[880px]">
+          <table className="stack-table w-full text-sm md:min-w-[980px]">
             <thead>
               <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
                 <th className="w-10 px-4 py-3">
                   <SelectAllCheckbox name="id" />
                 </th>
                 <th className="px-4 py-3">เลขที่</th>
+                <th className="px-4 py-3">รหัสเอกสาร</th>
                 <th className="px-4 py-3">วันที่</th>
                 <th className="px-4 py-3">ผู้ซื้อ</th>
                 <th className="px-4 py-3">อ้างอิงออเดอร์</th>
@@ -123,6 +125,9 @@ export default async function TaxInvoicesPage({ searchParams }: { searchParams: 
                       {t.tax_invoice_number}
                     </Link>
                     <StatusTag cancelled={t.is_cancelled} pending={!!t.cancel_requested_at} replaced={!!t.replaced_by_id} correction={!!t.replaces_id} />
+                  </td>
+                  <td data-label="รหัสเอกสาร" className="whitespace-nowrap px-4 py-3 font-mono text-xs text-teal-600" title={t.id}>
+                    {t.doc_uid}
                   </td>
                   <td data-label="วันที่" className="whitespace-nowrap px-4 py-3">{thaiDate(t.issue_date, true)}</td>
                   <td data-label="ผู้ซื้อ" className="px-4 py-3">
@@ -155,7 +160,7 @@ export default async function TaxInvoicesPage({ searchParams }: { searchParams: 
                         title={`${canDoc(perms, "approve") ? "ยกเลิก" : "ขอยกเลิก"}เอกสาร ${t.tax_invoice_number}`}
                         description={
                           canDoc(perms, "approve")
-                            ? "เลขที่นี้จะไม่ถูกนำกลับมาใช้ และเอกสารยังเก็บไว้ในระบบพร้อมเหตุผล"
+                            ? "เอกสารยังเก็บไว้ในระบบพร้อมเหตุผลและรหัสเอกสาร ใบที่ออกหลังใบนี้จะเลื่อนเลขที่ขึ้นมาแทน (เช่น 0003 → 0002) — ถ้าพิมพ์หรือส่งใบเหล่านั้นไปแล้ว ให้ใช้รหัสเอกสารเทียบ"
                             : "คำขอจะส่งให้ผู้มีสิทธิ์อนุมัติ — ระหว่างรอ เอกสารยังมีผลอยู่"
                         }
                         label={`${canDoc(perms, "approve") ? "ยกเลิก" : "ขอยกเลิก"} ${t.tax_invoice_number}`}
@@ -178,7 +183,7 @@ export default async function TaxInvoicesPage({ searchParams }: { searchParams: 
               ))}
               {(!invoices || invoices.length === 0) && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-teal-400">
+                  <td colSpan={9} className="px-4 py-8 text-center text-teal-400">
                     ไม่พบใบกำกับภาษีตามเงื่อนไขนี้
                     {f.status === "active" && " — ใบที่ยกเลิกแล้วดูได้โดยเลือกสถานะ “ทั้งหมด”"}
                   </td>

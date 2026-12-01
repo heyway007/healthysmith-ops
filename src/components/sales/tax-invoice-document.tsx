@@ -117,11 +117,14 @@ export function TaxInvoiceDocument({
             {invoice.buyer_phone && <span className="ml-4">โทร {invoice.buyer_phone}</span>}
           </Line>
         </div>
-        <dl className="grid grid-cols-[auto_1fr] content-center items-baseline gap-x-3 gap-y-3 border-2 border-black px-3 py-2">
+        <dl className="grid grid-cols-[auto_1fr] content-center items-baseline gap-x-3 gap-y-2 border-2 border-black px-3 py-2">
           <dt className="text-[11px]">เลขที่ / No.</dt>
           <dd className="text-[14px] font-bold">{invoice.tax_invoice_number}</dd>
           <dt className="text-[11px]">วันที่ / Date</dt>
           <dd className="text-[14px]">{shortDate(invoice.issue_date)}</dd>
+          {/* A number can be re-used after a cancellation; this tells the two documents apart. */}
+          <dt className="text-[11px]">รหัสเอกสาร / ID</dt>
+          <dd className="font-mono text-[11px]">{invoice.doc_uid}</dd>
         </dl>
       </section>
 

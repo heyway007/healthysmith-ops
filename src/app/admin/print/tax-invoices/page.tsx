@@ -49,12 +49,13 @@ export default async function PrintTaxInvoicesPage({
     const q = f.q;
     if (q) {
       query = query.or(
-        ["tax_invoice_number", "buyer_name", "buyer_tax_id", "order_refs"].map((c) => `${c}.ilike.*${q}*`).join(","),
+        ["tax_invoice_number", "doc_uid", "buyer_name", "buyer_tax_id", "order_refs"].map((c) => `${c}.ilike.*${q}*`).join(","),
       );
     }
     invoices = (await query).data ?? [];
   }
-  invoices.sort((a, b) => a.tax_invoice_number.localeCompare(b.tax_invoice_number));
+  // A number can belong to two documents (a cancelled one and its re-user): oldest first.
+  invoices.sort((a, b) => a.tax_invoice_number.localeCompare(b.tax_invoice_number) || a.created_at.localeCompare(b.created_at));
 
   const itemsByInvoice = new Map<string, Item[]>();
   const invoiceIds = invoices.map((t) => t.id);
@@ -74,7 +75,7 @@ export default async function PrintTaxInvoicesPage({
   await logDocumentEvents(
     "document.print",
     "tax_invoices",
-    invoices.map((t) => ({ id: t.id, label: t.tax_invoice_number })),
+    invoices.map((t) => ({ id: t.id, label: `${t.tax_invoice_number} (${t.doc_uid})` })),
     { copies: copies === "both" ? "ต้นฉบับ + สำเนา" : copies === "original" ? "ต้นฉบับ" : "สำเนา" },
   );
 
@@ -91,7 +92,7 @@ export default async function PrintTaxInvoicesPage({
           <div
             key={`${t.id}-${copy}`}
             className="mx-auto mb-6 w-[210mm] max-w-full break-after-page bg-white p-[12mm] shadow-md last:break-after-auto print:mb-0 print:w-auto print:p-0 print:shadow-none"
-            aria-label={`${t.tax_invoice_number} ${COPY_LABELS[copy]}`}
+            aria-label={`${t.tax_invoice_number} ${t.doc_uid} ${COPY_LABELS[copy]}`}
           >
             <TaxInvoiceDocument company={company} invoice={t} items={itemsByInvoice.get(t.id) ?? []} copy={copy} />
           </div>

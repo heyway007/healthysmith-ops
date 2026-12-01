@@ -65,7 +65,7 @@ export default async function ManualTaxInvoicePage({
       </p>
       {source && !replacing && (
         <p className="mt-4 rounded-lg bg-teal-50 px-4 py-3 text-sm text-teal-800">
-          คัดลอกข้อมูลจากใบ <span className="font-mono">{source.tax_invoice_number}</span> — ใบใหม่จะได้เลขที่ใหม่
+          คัดลอกข้อมูลจากใบ <span className="font-mono">{source.tax_invoice_number}</span> — ใบใหม่จะได้เลขที่ถัดไปของระบบ
         </p>
       )}
 

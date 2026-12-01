@@ -24,7 +24,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const { data: invoices } = invoiceIds.length
     ? await supabase
         .from("tax_invoices")
-        .select("id, tax_invoice_number, issue_date, total_amount, is_cancelled, cancel_reason")
+        .select("id, tax_invoice_number, doc_uid, issue_date, total_amount, is_cancelled, cancel_reason")
         .in("id", invoiceIds)
         .order("created_at")
     : { data: [] };
@@ -150,7 +150,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   {t.tax_invoice_number}
                 </Link>{" "}
                 <span className="text-teal-600">
-                  {thaiDate(t.issue_date, true)} · ฿{formatMoney(t.total_amount)}
+                  <span className="font-mono text-xs">{t.doc_uid}</span> · {thaiDate(t.issue_date, true)} · ฿{formatMoney(t.total_amount)}
                   {t.is_cancelled && ` · ยกเลิกแล้ว (${t.cancel_reason ?? "-"})`}
                 </span>
               </li>

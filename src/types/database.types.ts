@@ -1196,6 +1196,8 @@ export interface Database {
           replaced_by_id: string | null;
           content_hash: string | null;
           seller_snapshot: Json | null;
+          /** รหัสเอกสาร (3F2A-91C4-D7BE) -- generated from id; tells apart documents that share a number */
+          doc_uid: string;
         };
         Insert: {
           id?: string;
@@ -2738,6 +2740,10 @@ export interface Database {
       };
       tax_invoice_content: {
         Args: { p_id: string };
+        Returns: Json;
+      };
+      tax_invoice_number_check: {
+        Args: { p_prefix: string };
         Returns: Json;
       };
       wht_certificate_content: {

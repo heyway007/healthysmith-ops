@@ -133,7 +133,9 @@ export function DocumentActionsPanel({
           <p className="mt-2 text-xs text-teal-600">
             {doc.is_cancelled
               ? "ออกฉบับใหม่โดยคัดลอกข้อมูลจากใบนี้ ระบบจะอ้างอิงถึงกันทั้งสองฉบับ"
-              : "ระบบจะออกฉบับใหม่ (เลขที่ใหม่) แล้วยกเลิกฉบับนี้พร้อมเก็บไว้ — ไม่มีการลบหรือเขียนทับข้อมูลเดิม"}
+              : kind === "tax_invoice"
+                ? "ระบบจะออกฉบับใหม่แล้วยกเลิกฉบับนี้พร้อมเก็บไว้ — ใบที่ออกหลังฉบับนี้จะเลื่อนเลขที่ขึ้นมาแทน และฉบับใหม่ได้เลขที่ล่าสุด (รหัสเอกสารของทุกใบไม่เปลี่ยน)"
+                : "ระบบจะออกฉบับใหม่ (เลขที่ใหม่) แล้วยกเลิกฉบับนี้พร้อมเก็บไว้ — ไม่มีการลบหรือเขียนทับข้อมูลเดิม"}
           </p>
           <Link href={editHref} className={`${secondaryButtonClassName} mt-3 inline-flex items-center gap-2`}>
             <FontAwesomeIcon icon={faPenToSquare} />
@@ -149,7 +151,9 @@ export function DocumentActionsPanel({
           </h3>
           <p className="mt-2 text-xs text-teal-600">
             {approver
-              ? "เลขที่นี้จะไม่ถูกนำกลับมาใช้ และเอกสารยังเก็บไว้ในระบบพร้อมเหตุผล"
+              ? kind === "tax_invoice"
+                ? "เอกสารยังเก็บไว้ในระบบพร้อมเหตุผลและรหัสเอกสาร ใบที่ออกหลังใบนี้จะเลื่อนเลขที่ขึ้นมาแทน (เช่น 0003 → 0002) — ถ้าพิมพ์หรือส่งใบเหล่านั้นไปแล้ว ให้ใช้รหัสเอกสารเทียบ"
+                : "เลขที่นี้จะไม่ถูกนำกลับมาใช้ และเอกสารยังเก็บไว้ในระบบพร้อมเหตุผล"
               : "คำขอจะส่งให้ผู้มีสิทธิ์อนุมัติ — ระหว่างรอ เอกสารยังมีผลอยู่"}
           </p>
           <textarea name="cancel_reason" required rows={2} placeholder="เหตุผล เช่น ลูกค้าแจ้งแก้ชื่อบริษัท" className={textareaClassName} />
@@ -323,13 +327,15 @@ const FIELD_EVENT: [string, string][] = [
   ["replaced_by_id", "แก้ไขเป็นฉบับใหม่"],
   ["cancel_requested_at", "คำขอยกเลิก"],
   ["cancel_review_note", "พิจารณาคำขอยกเลิก"],
+  // a tax invoice moves up when an earlier one is cancelled (migration 0034)
+  ["tax_invoice_number", "เปลี่ยนเลขที่ (เลื่อนขึ้นเพราะมีใบก่อนหน้าถูกยกเลิก)"],
 ];
 
 export async function DocumentHistory({ table, id }: { table: "tax_invoices" | "wht_certificates"; id: string }) {
   const supabase = await createClient();
   const { data: logs } = await supabase
     .from("audit_logs")
-    .select("id, occurred_at, actor_email, action, changed_fields, new_data, details")
+    .select("id, occurred_at, actor_email, action, changed_fields, old_data, new_data, details")
     .eq("table_name", table)
     .eq("record_id", id)
     .order("occurred_at", { ascending: true })
@@ -365,6 +371,12 @@ export async function DocumentHistory({ table, id }: { table: "tax_invoices" | "
                 <p className="text-xs text-teal-600">
                   {when(l.occurred_at)} · {l.actor_email ?? "ระบบ"}
                 </p>
+                {l.action === "update" && fields.includes("tax_invoice_number") && (
+                  <p className="font-mono text-xs text-teal-700">
+                    {String((l.old_data as Record<string, Json> | null)?.tax_invoice_number ?? "?")} →{" "}
+                    {String((l.new_data as Record<string, Json> | null)?.tax_invoice_number ?? "?")}
+                  </p>
+                )}
                 {l.action === "update" && fields.length > 0 && (
                   <p className="text-[11px] text-teal-500">ช่องที่เปลี่ยน: {fields.join(", ")}</p>
                 )}

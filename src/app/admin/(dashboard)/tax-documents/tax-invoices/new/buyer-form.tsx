@@ -80,7 +80,7 @@ export function BuyerForm({
           <input type="hidden" name="replaces_id" value={replace.id} />
           <p className="text-sm text-sky-900">
             แก้ไขใบกำกับภาษีเลขที่ <span className="font-mono font-semibold">{replace.number}</span> — เมื่อกดออก ระบบจะออกฉบับใหม่
-            (เลขที่ใหม่) และยกเลิกฉบับเดิมโดยเก็บไว้พร้อมเหตุผล
+            และยกเลิกฉบับเดิมโดยเก็บไว้พร้อมเหตุผล ใบที่ออกหลังฉบับเดิมจะเลื่อนเลขที่ขึ้นมาแทน และฉบับใหม่ได้เลขที่ล่าสุด
           </p>
           <label className="mt-3 block text-sm font-medium text-sky-900" htmlFor="edit_reason">
             เหตุผลที่แก้ไข <span className="text-orange-500">*</span>

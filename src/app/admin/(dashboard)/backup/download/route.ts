@@ -33,7 +33,7 @@ export async function GET() {
   const s = await createClient();
   const sheets = [
     sheetOf("บริษัท", await fetchAll((a, b) => s.from("companies").select("*").range(a, b))),
-    sheetOf("ใบกำกับภาษี", await fetchAll((a, b) => s.from("tax_invoices").select("*").order("tax_invoice_number").range(a, b))),
+    sheetOf("ใบกำกับภาษี", await fetchAll((a, b) => s.from("tax_invoices").select("*").order("tax_invoice_number").order("created_at").range(a, b))),
     sheetOf("รายการใบกำกับภาษี", await fetchAll((a, b) => s.from("tax_invoice_items").select("*").range(a, b))),
     sheetOf("ออเดอร์ในใบกำกับภาษี", await fetchAll((a, b) => s.from("tax_invoice_orders").select("*").range(a, b))),
     sheetOf("หนังสือหัก ณ ที่จ่าย", await fetchAll((a, b) => s.from("wht_certificates").select("*").order("issue_date").range(a, b))),

@@ -44,10 +44,11 @@ export default async function TaxInvoiceDetailPage({
       ? supabase.from("sales_order_list").select("id, external_order_id, order_number").in("id", orderIds)
       : Promise.resolve({ data: [] as { id: string; external_order_id: string | null; order_number: string }[] }),
     related.length
-      ? supabase.from("tax_invoices").select("id, tax_invoice_number").in("id", related)
-      : Promise.resolve({ data: [] as { id: string; tax_invoice_number: string }[] }),
+      ? supabase.from("tax_invoices").select("id, tax_invoice_number, doc_uid").in("id", related)
+      : Promise.resolve({ data: [] as { id: string; tax_invoice_number: string; doc_uid: string }[] }),
   ]);
-  const numbers = Object.fromEntries((relatedDocs ?? []).map((d) => [d.id, d.tax_invoice_number]));
+  // The number alone can be ambiguous (a cancelled number may be re-used), so the รหัสเอกสาร goes with it.
+  const numbers = Object.fromEntries((relatedDocs ?? []).map((d) => [d.id, `${d.tax_invoice_number} (${d.doc_uid})`]));
 
   // Corrections re-open the issuing form pre-filled from this invoice.
   const isManual = orderIds.length === 0;
@@ -61,6 +62,9 @@ export default async function TaxInvoiceDetailPage({
       <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-lg font-semibold text-teal-950">
           <span className="font-mono">{invoice.tax_invoice_number}</span>
+          <span className="ml-3 font-mono text-xs font-normal text-teal-600" title={`รหัสเอกสาร · ${invoice.id}`}>
+            รหัสเอกสาร {invoice.doc_uid}
+          </span>
           {invoice.is_cancelled ? (
             <span className="ml-3 inline-block rounded-full bg-gray-200 px-2.5 py-1 text-xs font-medium text-gray-600">ยกเลิกแล้ว</span>
           ) : invoice.cancel_requested_at ? (
