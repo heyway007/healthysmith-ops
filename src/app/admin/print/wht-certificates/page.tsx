@@ -65,17 +65,22 @@ export default async function PrintWhtCertificatesPage({
 
   return (
     <>
-      <style>{`@page { size: A4; margin: 10mm; }`}</style>
+      {/* No page margin: each sheet below is a full A4 and carries its own padding,
+          so the form fills the paper whatever the print dialog's margin setting. */}
+      <style>{`@page { size: A4; margin: 0; }`}</style>
       <WhtPrintControls copies={copies} count={certificates.length} sheetCount={sheets.length} />
       <main className="py-6 print:py-0">
         {sheets.length === 0 && <p className="text-center text-gray-500">ไม่มีหนังสือรับรองที่จะพิมพ์</p>}
         {sheets.map(({ c, copy }) => (
           <div
             key={`${c.id}-${copy}`}
-            className="mx-auto mb-6 w-[210mm] max-w-full break-after-page bg-white p-[10mm] shadow-md last:break-after-auto print:mb-0 print:w-auto print:p-0 print:shadow-none"
+            // The sheet's geometry is inline on purpose: it must be exactly one A4
+            // (side margins as before, form stretched down to the bottom edge).
+            style={{ boxSizing: "border-box", width: "210mm", minHeight: "296mm", padding: "8mm 12mm" }}
+            className="mx-auto mb-6 flex max-w-full break-after-page flex-col bg-white shadow-md last:break-after-auto print:mb-0 print:shadow-none"
             aria-label={`${c.certificate_number} ฉบับที่ ${copy}`}
           >
-            <WhtCertificateDocument certificate={c} lines={linesById.get(c.id) ?? []} copy={copy} />
+            <WhtCertificateDocument certificate={c} lines={linesById.get(c.id) ?? []} copy={copy} fill />
           </div>
         ))}
       </main>

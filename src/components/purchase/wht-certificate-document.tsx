@@ -18,21 +18,31 @@ const COLS = "grid grid-cols-[1fr_27mm_29mm_25mm]";
 /**
  * หนังสือรับรองการหักภาษี ณ ที่จ่าย ตามมาตรา 50 ทวิ, one A4 sheet per copy,
  * laid out like the Revenue Department form the company uses.
+ *
+ * `fill` (print sheets): stretch to the full height of the parent -- the income
+ * table takes up the spare room, so the form fills the page instead of
+ * stopping short of the bottom edge. The parent must be a flex column.
  */
 export function WhtCertificateDocument({
   certificate: c,
   lines,
   copy,
+  fill = false,
 }: {
   certificate: Certificate;
   lines: Line[];
   copy: WhtCopy;
+  fill?: boolean;
 }) {
   const byType = new Map<string, Line[]>();
   for (const l of lines) byType.set(l.income_type, [...(byType.get(l.income_type) ?? []), l]);
 
   return (
-    <article className="relative mx-auto w-full max-w-[186mm] bg-white text-[11px] leading-snug text-black">
+    <article
+      className={`relative w-full bg-white text-[11px] leading-snug text-black ${
+        fill ? "flex flex-1 flex-col" : "mx-auto max-w-[186mm]"
+      }`}
+    >
       {c.is_cancelled && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
           <span className="-rotate-30 rounded-2xl border-8 border-rose-500/40 px-10 py-2 text-7xl font-bold text-rose-500/40">
@@ -99,50 +109,54 @@ export function WhtCertificateDocument({
       </div>
 
       {/* Income table */}
-      <section className="relative mt-1.5 border-2 border-black">
-        <div className={`pointer-events-none absolute inset-0 ${COLS}`} aria-hidden>
-          <div className="border-r border-black" />
-          <div className="border-r border-black" />
-          <div className="border-r border-black" />
-          <div />
-        </div>
-        <div className={`relative ${COLS} border-b border-black text-center leading-tight`}>
-          <div className="flex items-center justify-center py-1.5 text-[12px] font-semibold">ประเภทเงินได้พึงประเมินที่จ่าย</div>
-          <div className="py-1 font-semibold">
-            วัน เดือน
-            <br />
-            หรือปีภาษี ที่จ่าย
+      <section className={`mt-1.5 border-2 border-black ${fill ? "flex flex-1 flex-col" : ""}`}>
+        {/* Header + rows: the column rules are drawn once over this block (not over the total row below) */}
+        <div className={`relative ${fill ? "flex flex-1 flex-col" : ""}`}>
+          <div className={`pointer-events-none absolute inset-0 ${COLS}`} aria-hidden>
+            <div className="border-r border-black" />
+            <div className="border-r border-black" />
+            <div className="border-r border-black" />
+            <div />
           </div>
-          <div className="flex items-center justify-center py-1 font-semibold">จำนวนเงินที่จ่าย</div>
-          <div className="py-1 font-semibold">
-            ภาษีที่หัก
-            <br />
-            และนำส่งไว้
+          <div className={`relative ${COLS} border-b border-black text-center leading-tight`}>
+            <div className="flex items-center justify-center py-1.5 text-[12px] font-semibold">ประเภทเงินได้พึงประเมินที่จ่าย</div>
+            <div className="py-1 font-semibold">
+              วัน เดือน
+              <br />
+              หรือปีภาษี ที่จ่าย
+            </div>
+            <div className="flex items-center justify-center py-1 font-semibold">จำนวนเงินที่จ่าย</div>
+            <div className="py-1 font-semibold">
+              ภาษีที่หัก
+              <br />
+              และนำส่งไว้
+            </div>
           </div>
-        </div>
-        <div className="py-1">
-          {WHT_INCOME_ROWS.map((row, idx) => {
-            const rowLines = row.key ? (byType.get(row.key) ?? []) : [];
-            const specify = rowLines.map((l) => l.description).filter(Boolean).join(", ");
-            return (
-              <div key={idx} className={`relative ${COLS} items-end`}>
-                <div className="px-1.5" style={{ paddingLeft: `${1.5 + row.indent * 4}mm` }}>
-                  {row.label}
-                  {row.specify && (
-                    <span className="ml-1 inline-block min-w-[24mm] border-b border-dashed border-red-600 px-1">{specify}</span>
-                  )}
-                  {row.key === "4b1_4" && " ของกำไรสุทธิ"}
+          <div className={`py-1 ${fill ? "flex-1" : ""}`}>
+            {WHT_INCOME_ROWS.map((row, idx) => {
+              const rowLines = row.key ? (byType.get(row.key) ?? []) : [];
+              const specify = rowLines.map((l) => l.description).filter(Boolean).join(", ");
+              return (
+                <div key={idx} className={`relative ${COLS} items-end`}>
+                  <div className="px-1.5" style={{ paddingLeft: `${1.5 + row.indent * 4}mm` }}>
+                    {row.label}
+                    {row.specify && (
+                      <span className="ml-1 inline-block min-w-[24mm] border-b border-dashed border-red-600 px-1">{specify}</span>
+                    )}
+                    {row.key === "4b1_4" && " ของกำไรสุทธิ"}
+                  </div>
+                  <Cells values={rowLines.map((l) => dmy(l.pay_date))} center />
+                  <Cells values={rowLines.map((l) => formatMoney(l.amount))} />
+                  <Cells values={rowLines.map((l) => formatMoney(l.tax))} />
                 </div>
-                <Cells values={rowLines.map((l) => dmy(l.pay_date))} center />
-                <Cells values={rowLines.map((l) => formatMoney(l.amount))} />
-                <Cells values={rowLines.map((l) => formatMoney(l.tax))} />
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-        <div className={`relative ${COLS} border-t border-black`}>
-          <div className="col-span-2 bg-white px-2 py-1 text-right font-semibold">รวมเงินที่จ่าย และ ภาษีที่นำส่ง</div>
-          <div className="border-l-2 border-black px-2 py-1 text-right font-semibold">{formatMoney(c.total_paid)}</div>
+        {/* Total row: same 1px rules at the same x as the column rules above (right edge of col 2 and col 3) */}
+        <div className={`${COLS} border-t border-black`}>
+          <div className="col-span-2 border-r border-black px-2 py-1 text-right font-semibold">รวมเงินที่จ่าย และ ภาษีที่นำส่ง</div>
+          <div className="border-r border-black px-2 py-1 text-right font-semibold">{formatMoney(c.total_paid)}</div>
           <div className="px-2 py-1 text-right font-semibold">{formatMoney(c.total_tax)}</div>
         </div>
       </section>
