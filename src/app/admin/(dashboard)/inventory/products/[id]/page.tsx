@@ -97,7 +97,7 @@ export default async function EditProductPage({
                 {lots.length === 0 && (
                   <tr>
                     <td colSpan={4} className="px-4 py-4 text-center text-teal-400">
-                      ยังไม่มีสต๊อกในล็อตใด — รับเข้าพร้อมเลข Lot และวันหมดอายุได้ที่หน้า &quot;รับเข้า / เบิกออก&quot;
+                      ยังไม่มีสต๊อกในล็อตใด — สินค้าที่ผลิตเองรับเข้าพร้อมเลข Lot และวันหมดอายุที่ &quot;ใบผลิต / รับสินค้าที่ผลิต&quot; ส่วนสินค้าที่ไม่ผ่านใบผลิตรับที่ &quot;รับเข้า (นอกใบผลิต) / เบิกออก&quot;
                     </td>
                   </tr>
                 )}

@@ -4,6 +4,7 @@ import { BackLink } from "@/components/ui/back-link";
 import { bangkokToday } from "@/components/holidays/holiday-views";
 import { linesFromRows } from "@/components/inventory/product-lines";
 import type { LotOption } from "@/components/inventory/lots";
+import { ProductionReceiveNotice } from "@/components/inventory/production-receive-notice";
 import { MovementForm } from "./movement-form";
 
 export default async function NewMovementPage({
@@ -35,7 +36,7 @@ export default async function NewMovementPage({
 
   return (
     <div>
-      <BackLink href="/admin/inventory/movements" label="กลับไปหน้ารับเข้า / เบิกออก" />
+      <BackLink href="/admin/inventory/movements" label="กลับไปหน้ารับเข้า (นอกใบผลิต) / เบิกออก" />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {(["in", "out"] as const).map((t) => (
           <Link
@@ -50,6 +51,7 @@ export default async function NewMovementPage({
           </Link>
         ))}
       </div>
+      {type === "in" && <ProductionReceiveNotice className="mt-4" />}
       <div className="mt-4">
         {/* key: switching in/out starts a fresh form */}
         <MovementForm

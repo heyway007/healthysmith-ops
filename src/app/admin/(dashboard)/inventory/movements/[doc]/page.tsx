@@ -60,7 +60,7 @@ export default async function StockDocumentPage({
 
   return (
     <div>
-      <BackLink href="/admin/inventory/movements" label="กลับไปหน้ารับเข้า / เบิกออก" />
+      <BackLink href="/admin/inventory/movements" label="กลับไปหน้ารับเข้า (นอกใบผลิต) / เบิกออก" />
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>

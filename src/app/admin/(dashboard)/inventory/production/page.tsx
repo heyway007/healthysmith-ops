@@ -95,8 +95,8 @@ export default async function ProductionOrdersPage({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-teal-950">ใบผลิตสินค้า</h2>
-          <p className="mt-1 text-sm text-teal-700">สั่งผลิตแล้วรับสินค้าเข้าคลังได้ทีละล็อตจนครบ — ยอดที่รับจะเข้าสต๊อกทันที</p>
+          <h2 className="text-lg font-semibold text-teal-950">ใบผลิต / รับสินค้าที่ผลิต</h2>
+          <p className="mt-1 text-sm text-teal-700">สั่งผลิตแล้วรับสินค้าเข้าคลังได้ทีละล็อตจนครบ — ยอดที่รับจะเข้าสต๊อกทันที สินค้าที่ผลิตเองให้รับที่ใบผลิตนี้ ไม่ต้องไปทำใบรับเข้าซ้ำ</p>
         </div>
         <Link href="/admin/inventory/production/new" className={`flex shrink-0 items-center gap-2 ${submitButtonClassName}`}>
           <FontAwesomeIcon icon={faPlus} />

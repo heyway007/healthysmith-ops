@@ -15,6 +15,7 @@ import { CancelWithReasonButton } from "@/components/ui/cancel-with-reason-butto
 import { DisabledIconButton, RowActions } from "@/components/ui/row-actions";
 import { cancelStockDocument } from "./actions";
 import { IconLinkButton } from "@/components/ui/icon-link-button";
+import { ProductionReceiveNotice } from "@/components/inventory/production-receive-notice";
 
 const MONTH_RE = /^\d{4}-\d{2}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -106,7 +107,7 @@ export default async function MovementsPage({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-teal-950">รับเข้า / เบิกออก</h2>
+          <h2 className="text-lg font-semibold text-teal-950">รับเข้า (นอกใบผลิต) / เบิกออก</h2>
           <p className="mt-1 text-sm text-teal-700">ทุกรายการที่ทำให้สต๊อกเปลี่ยน — แก้ไข/ลบไม่ได้ ถ้าบันทึกผิดให้ยกเลิกเอกสารรับเข้า/เบิกออก (ระบบบันทึกรายการกลับให้) หรือปรับยอดด้วยการนับสต๊อก</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -120,6 +121,8 @@ export default async function MovementsPage({
           </Link>
         </div>
       </div>
+
+      <ProductionReceiveNotice className="mt-4" />
 
       {params.error && <p className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{params.error}</p>}
       {params.cancelled && (

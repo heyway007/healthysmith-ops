@@ -87,7 +87,7 @@ export default async function DashboardHome() {
       href: "/admin/inventory",
       icon: faWarehouse,
       title: "🏭 คลังสินค้า & ผลิต",
-      desc: "ใบผลิตสินค้า (รับแยกได้หลายครั้ง) / สต๊อกคงเหลือ / รับเข้า-เบิกออก / นับสต๊อก",
+      desc: "ใบผลิต / รับสินค้าที่ผลิต (รับแยกได้หลายครั้ง) / สต๊อกคงเหลือ / รับเข้า (นอกใบผลิต)-เบิกออก / นับสต๊อก",
       allowed: ["warehouse"],
     },
     {
