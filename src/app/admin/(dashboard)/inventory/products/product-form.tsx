@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Field } from "@/components/ui/field";
 import { FormSection } from "@/components/ui/form-section";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { formCardClassName, secondaryButtonClassName, selectClassName, submitButtonClassName } from "@/lib/ui-classes";
+import { selectClassName } from "@/lib/ui-classes";
+import { Notice, formCardClass, primaryButtonClass, quietButtonClass } from "@/components/inventory/ui";
 import type { Database } from "@/types/database.types";
 import { PRODUCT_TYPES } from "../labels";
 import { BarcodeField } from "./barcode-field";
@@ -24,8 +25,8 @@ export function ProductForm({
   error?: string;
 }) {
   return (
-    <div className={formCardClassName}>
-      {error && <p className="mb-5 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-600">{error}</p>}
+    <div className={formCardClass}>
+      {error && <Notice tone="error" className="mb-5">{error}</Notice>}
 
       <form action={action} className="space-y-6">
         <FormSection title="ข้อมูลสินค้า">
@@ -41,7 +42,7 @@ export function ProductForm({
             listOptions={units}
           />
           <div>
-            <label className="block text-sm font-medium text-teal-800" htmlFor="product_type">
+            <label className="block text-sm font-medium text-slate-800" htmlFor="product_type">
               ประเภท
             </label>
             <select
@@ -69,7 +70,7 @@ export function ProductForm({
             defaultValue={defaultValues?.min_stock}
           />
           <div>
-            <label className="block text-sm font-medium text-teal-800" htmlFor="shelf_life_months">
+            <label className="block text-sm font-medium text-slate-800" htmlFor="shelf_life_months">
               อายุสินค้า (เดือน)
             </label>
             <input
@@ -82,13 +83,13 @@ export function ProductForm({
               step="1"
               defaultValue={defaultValues?.shelf_life_months ?? ""}
               placeholder="เช่น 24"
-              className="mt-1 w-full rounded-lg border border-teal-300 px-3 py-2 text-sm transition-shadow focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm transition-shadow focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
             />
-            <p className="mt-1 text-xs text-teal-600">
+            <p className="mt-1 text-xs text-slate-500">
               ใช้เติมวันหมดอายุให้อัตโนมัติตอนรับเข้า (วันที่รับ + อายุสินค้า) แก้ได้ทุกครั้ง — วันหมดอายุจริงเก็บเป็นรายล็อต
             </p>
           </div>
-          <label className="flex items-start gap-2 text-sm text-teal-800 sm:col-span-2 lg:col-span-3">
+          <label className="flex items-start gap-2 text-sm text-slate-800 sm:col-span-2 lg:col-span-3">
             <input
               type="checkbox"
               name="track_lot"
@@ -98,7 +99,7 @@ export function ProductForm({
             />
             <span>
               <span className="font-medium">ติดตามเป็นล็อต (Lot)</span>
-              <span className="block text-xs text-teal-600">
+              <span className="block text-xs text-slate-500">
                 ต้องระบุเลข Lot ทุกครั้งที่รับเข้า · เบิกออกต้องเลือกล็อต (แนะนำล็อตที่หมดอายุก่อน) และเบิกเกินยอดของล็อตนั้นไม่ได้ ·
                 นับสต๊อกแยกตามล็อต — สต๊อกที่มีอยู่ก่อนเปิดใช้จะอยู่ในกลุ่ม &quot;ไม่ระบุล็อต&quot;
               </span>
@@ -106,7 +107,7 @@ export function ProductForm({
           </label>
           <Field label="หมายเหตุ" name="note" rows={3} defaultValue={defaultValues?.note} className="sm:col-span-2 lg:col-span-3" />
           {defaultValues && (
-            <label className="flex items-center gap-2 text-sm text-teal-800">
+            <label className="flex items-center gap-2 text-sm text-slate-800">
               <input
                 type="checkbox"
                 name="is_active"
@@ -119,9 +120,9 @@ export function ProductForm({
           )}
         </FormSection>
 
-        <div className="flex flex-wrap items-center gap-4 border-t border-teal-100 pt-5">
-          <SubmitButton className={submitButtonClassName}>{submitLabel}</SubmitButton>
-          <Link href="/admin/inventory/products" className={secondaryButtonClassName}>
+        <div className="flex flex-wrap items-center gap-4 border-t border-slate-100 pt-5">
+          <SubmitButton className={primaryButtonClass}>{submitLabel}</SubmitButton>
+          <Link href="/admin/inventory/products" className={quietButtonClass}>
             ยกเลิก
           </Link>
         </div>

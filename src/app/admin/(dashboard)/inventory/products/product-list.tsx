@@ -8,7 +8,8 @@ import { IconLinkButton } from "@/components/ui/icon-link-button";
 import { filterInputClassName } from "@/components/ui/list-filter";
 import { Pagination } from "@/components/ui/pagination";
 import { expiryStatus, shortDate } from "@/components/inventory/lots";
-import { secondaryButtonClassName, selectClassName } from "@/lib/ui-classes";
+import { selectClassName } from "@/lib/ui-classes";
+import { Dot, quietButtonClass, tableWrapClass, theadClass, trClass } from "@/components/inventory/ui";
 import { PRODUCT_TYPES, formatQty } from "../labels";
 
 export type ProductRow = {
@@ -26,7 +27,7 @@ export type ProductRow = {
   expiry: { next: string | null; count: number } | null;
 };
 
-const labelClassName = "block text-xs font-medium text-teal-700";
+const labelClassName = "block text-xs font-medium text-slate-600";
 
 /**
  * Product list with its filter bar. Everything is filtered and paged in the
@@ -133,7 +134,7 @@ export function ProductList({
             <ul
               id="product-suggestions"
               role="listbox"
-              className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border border-teal-200 bg-white py-1 shadow-lg"
+              className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border border-slate-300 bg-white py-1 shadow-lg"
             >
               {suggestions.map((s, i) => (
                 <li key={s.id} role="option" aria-selected={i === highlight}>
@@ -145,14 +146,14 @@ export function ProductList({
                       pick(s);
                     }}
                     onMouseEnter={() => setHighlight(i)}
-                    className={`flex w-full flex-col items-start px-3 py-2 text-left text-sm ${i === highlight ? "bg-teal-50" : ""} ${s.is_active ? "" : "opacity-50"}`}
+                    className={`flex w-full flex-col items-start px-3 py-2 text-left text-sm ${i === highlight ? "bg-slate-50" : ""} ${s.is_active ? "" : "opacity-50"}`}
                   >
-                    <span className="font-medium text-teal-900">
+                    <span className="font-medium text-slate-900">
                       {s.sku}
-                      {!s.is_active && <span className="ml-2 text-xs font-normal text-teal-500">(ปิดใช้งาน)</span>}
+                      {!s.is_active && <span className="ml-2 text-xs font-normal text-slate-400">(ปิดใช้งาน)</span>}
                     </span>
-                    <span className="text-teal-700">{s.name}</span>
-                    {s.barcode && <span className="text-xs text-teal-500">{s.barcode}</span>}
+                    <span className="text-slate-600">{s.name}</span>
+                    {s.barcode && <span className="text-xs text-slate-400">{s.barcode}</span>}
                   </button>
                 </li>
               ))}
@@ -182,7 +183,7 @@ export function ProductList({
           </select>
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-teal-700 sm:pb-2">
+        <label className="flex items-center gap-2 text-sm text-slate-600 sm:pb-2">
           <input
             type="checkbox"
             checked={showInactive}
@@ -204,17 +205,17 @@ export function ProductList({
               setShowInactive(false);
               setPage(1);
             }}
-            className={`${secondaryButtonClassName} self-start sm:self-auto`}
+            className={`${quietButtonClass} self-start sm:self-auto`}
           >
             ล้างตัวกรอง
           </button>
         )}
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-teal-100 bg-white shadow-sm">
+      <div className={`mt-4 ${tableWrapClass}`}>
         <table className="stack-table w-full text-sm">
           <thead>
-            <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
+            <tr className={theadClass}>
               <th className="px-4 py-3">รหัส</th>
               <th className="px-4 py-3">ชื่อสินค้า</th>
               <th className="px-4 py-3">ประเภท</th>
@@ -227,47 +228,45 @@ export function ProductList({
           </thead>
           <tbody>
             {rows.map((p) => (
-              <tr key={p.id} className={`border-t border-teal-100 hover:bg-teal-50 ${p.is_active ? "" : "opacity-50"}`}>
+              <tr key={p.id} className={`${trClass} ${p.is_active ? "" : "opacity-50"}`}>
                 <td data-label="รหัส" className="whitespace-nowrap px-4 py-3">
-                  <Link href={`/admin/inventory/products/${p.id}`} className="font-medium text-teal-800 hover:text-orange-600">
+                  <Link href={`/admin/inventory/products/${p.id}`} className="font-medium text-slate-800 hover:text-teal-700">
                     {p.sku}
                   </Link>
                 </td>
-                <td data-label="ชื่อสินค้า" className="px-4 py-3 text-teal-950">
-                  <Link href={`/admin/inventory/products/${p.id}`} className="hover:text-orange-600">
+                <td data-label="ชื่อสินค้า" className="px-4 py-3 text-slate-900">
+                  <Link href={`/admin/inventory/products/${p.id}`} className="hover:text-teal-700">
                     {p.name}
                   </Link>
-                  {!p.is_active && <span className="ml-2 text-xs text-teal-500">(ปิดใช้งาน)</span>}
+                  {!p.is_active && <span className="ml-2 text-xs text-slate-400">(ปิดใช้งาน)</span>}
                 </td>
-                <td data-label="ประเภท" className="px-4 py-3 text-teal-700">{PRODUCT_TYPES[p.product_type] ?? p.product_type}</td>
-                <td data-label="หน่วย" className="px-4 py-3 text-teal-700">{p.unit}</td>
-                <td data-label="ราคาขาย" className="px-4 py-3 text-right text-teal-700">{p.sale_price.toLocaleString()}</td>
-                <td data-label="คงเหลือ" className="px-4 py-3 text-right font-medium text-teal-950">
+                <td data-label="ประเภท" className="px-4 py-3 text-slate-600">{PRODUCT_TYPES[p.product_type] ?? p.product_type}</td>
+                <td data-label="หน่วย" className="px-4 py-3 text-slate-600">{p.unit}</td>
+                <td data-label="ราคาขาย" className="px-4 py-3 text-right text-slate-600">{p.sale_price.toLocaleString()}</td>
+                <td data-label="คงเหลือ" className="px-4 py-3 text-right font-medium text-slate-900">
                   {p.product_type === "service" ? (
                     "-"
                   ) : (
-                    <Link href={`/admin/inventory/stock/${p.id}`} className="hover:text-orange-600">
+                    <Link href={`/admin/inventory/stock/${p.id}`} className="hover:text-teal-700">
                       {formatQty(p.on_hand)}
                     </Link>
                   )}
                 </td>
-                <td data-label="วันหมดอายุ" className="px-4 py-3 text-teal-700">
+                <td data-label="วันหมดอายุ" className="px-4 py-3 text-slate-600">
                   {p.expiry ? (
                     p.expiry.count === 0 ? (
-                      <span className="text-teal-300">ไม่มีสต๊อก</span>
+                      <span className="text-slate-300">ไม่มีสต๊อก</span>
                     ) : !p.expiry.next ? (
-                      <span className="text-teal-400">ไม่ระบุวันหมดอายุ · {p.expiry.count} ล็อต</span>
+                      <span className="text-slate-400">ไม่ระบุวันหมดอายุ · {p.expiry.count} ล็อต</span>
                     ) : (
                       <>
                         <span className="whitespace-nowrap">{shortDate(p.expiry.next)}</span>{" "}
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${expiryStatus(p.expiry.next, today).className}`}>
-                          {expiryStatus(p.expiry.next, today).label}
-                        </span>
-                        <span className="block text-xs text-teal-500">ล็อตที่หมดอายุก่อน · มี {p.expiry.count} ล็อต</span>
+                        <Dot tint={expiryStatus(p.expiry.next, today).className}>{expiryStatus(p.expiry.next, today).label}</Dot>
+                        <span className="block text-xs text-slate-400">ล็อตที่หมดอายุก่อน · มี {p.expiry.count} ล็อต</span>
                       </>
                     )
                   ) : (
-                    <span className="text-teal-300">-</span>
+                    <span className="text-slate-300">-</span>
                   )}
                 </td>
                 <td className="px-4 py-3">
@@ -284,7 +283,7 @@ export function ProductList({
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-teal-400">
+                <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
                   {active ? "ไม่พบสินค้าตามเงื่อนไขนี้" : "ยังไม่มีสินค้า — กด \"เพิ่มสินค้า\" เพื่อเริ่ม"}
                 </td>
               </tr>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleCheck, faPlus, faPrint, faSpinner, faTrash, faTriangleExclamation, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { DateInput } from "@/components/ui/date-input";
-import { formCardClassName, secondaryButtonClassName, submitButtonClassName } from "@/lib/ui-classes";
+import { formCardClass, primaryButtonClass, quietButtonClass } from "@/components/inventory/ui";
 import { formatMoney } from "@/lib/thai-money";
 import { formatQty } from "../labels";
 import { UNIT_SUGGESTIONS } from "./categories";
@@ -15,8 +15,8 @@ export type KnownItem = { name: string; unit: string; price: number; balance: nu
 type Line = { key: number; code: string; name: string; unit: string; qtyIn: string; qtyOut: string; price: string };
 
 const inputClass =
-  "mt-1 w-full rounded-lg border border-teal-300 px-3 py-2 text-sm transition-shadow focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100";
-const labelClass = "block text-sm font-medium text-teal-800";
+  "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm transition-shadow focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100";
+const labelClass = "block text-sm font-medium text-slate-800";
 
 const blankLine = (key: number): Line => ({ key, code: "", name: "", unit: "", qtyIn: "", qtyOut: "", price: "" });
 
@@ -136,7 +136,7 @@ export function RegisterForm({
       )}
 
       <form
-        className={formCardClassName}
+        className={formCardClass}
         onSubmit={(e) => {
           e.preventDefault();
           if (pending) return;
@@ -192,9 +192,9 @@ export function RegisterForm({
           {lines.map((l, n) => {
             const pv = previews[n];
             return (
-              <div key={l.key} className="rounded-xl border border-teal-100 bg-white p-4">
+              <div key={l.key} className="rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-teal-500">รายการที่ {n + 1}</p>
+                  <p className="text-xs font-semibold tracking-wide text-slate-400">รายการที่ {n + 1}</p>
                   {lines.length > 1 && (
                     <button
                       type="button"
@@ -299,7 +299,7 @@ export function RegisterForm({
                   </div>
                 </div>
                 {pv && (
-                  <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-800">
+                  <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-800">
                     {kind === "stock" && (
                       <>
                         <span>มูลค่ารับเข้า {formatMoney(pv.valueIn)}</span>
@@ -323,14 +323,14 @@ export function RegisterForm({
         <button
           type="button"
           onClick={() => setLines((ls) => [...ls, blankLine(nextKey.current++)])}
-          className={`${secondaryButtonClassName} mt-3 inline-flex items-center gap-2`}
+          className={`${quietButtonClass} mt-3 inline-flex items-center gap-2`}
         >
           <FontAwesomeIcon icon={faPlus} />
           เพิ่มรายการสินค้าในเอกสาร
         </button>
 
         {kind === "stock" && lines.length > 1 && (totalIn > 0 || totalOut > 0) && (
-          <p className="mt-3 text-sm text-teal-800">
+          <p className="mt-3 text-sm text-slate-800">
             รวมทั้งเอกสาร: มูลค่ารับเข้า <span className="font-semibold">{formatMoney(totalIn)}</span> · มูลค่าจ่ายออก{" "}
             <span className="font-semibold">{formatMoney(totalOut)}</span>
           </p>
@@ -343,12 +343,12 @@ export function RegisterForm({
           <textarea id="note" name="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} className={`${inputClass} resize-y`} />
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-teal-100 pt-5">
+        <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-5">
           <button
             type="submit"
             disabled={pending}
             aria-busy={pending}
-            className={`${submitButtonClassName} inline-flex items-center justify-center gap-2 disabled:cursor-wait disabled:opacity-70`}
+            className={`${primaryButtonClass} inline-flex items-center justify-center gap-2 disabled:cursor-wait disabled:opacity-70`}
           >
             {pending ? (
               <>
@@ -359,7 +359,7 @@ export function RegisterForm({
               "บันทึกเอกสาร"
             )}
           </button>
-          <p className="text-xs text-teal-500">บันทึกแล้วแก้ไขไม่ได้ — ถ้าผิดให้ยกเลิกเอกสารแล้วบันทึกใหม่</p>
+          <p className="text-xs text-slate-400">บันทึกแล้วแก้ไขไม่ได้ — ถ้าผิดให้ยกเลิกเอกสารแล้วบันทึกใหม่</p>
         </div>
       </form>
     </>

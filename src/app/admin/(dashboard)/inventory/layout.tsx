@@ -8,12 +8,11 @@ export default async function InventoryLayout({ children }: { children: React.Re
   const allowed = canAccess(roles, ["warehouse"]);
 
   return (
-    <div>
-      <h1 className="text-xl font-semibold sm:text-2xl text-teal-950">🏭 คลังสินค้า & ผลิต</h1>
-      <p className="mt-1 text-teal-700">สั่งผลิต รับสินค้าเข้าคลังทีละล็อต และดูยอดสินค้าเข้า-ออก-คงเหลือ</p>
+    <div className="text-slate-900">
+      <h1 className="text-xl font-semibold sm:text-2xl">คลังสินค้า & ผลิต</h1>
       {allowed && (
-        <div className="mt-5">
-          <SectionTabs group="inventory" roles={roles} />
+        <div className="mt-4">
+          <SectionTabs group="inventory" roles={roles} minimal />
         </div>
       )}
       <div className="mt-6">{allowed ? children : <AccessDenied moduleName="คลังสินค้า & ผลิต" />}</div>

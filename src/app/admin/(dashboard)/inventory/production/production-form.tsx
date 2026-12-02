@@ -6,7 +6,7 @@ import { Field } from "@/components/ui/field";
 import { FormSection } from "@/components/ui/form-section";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ProductLinesEditor, type PickableProduct, type ProductLine } from "@/components/inventory/product-lines-editor";
-import { formCardClassName, secondaryButtonClassName, submitButtonClassName } from "@/lib/ui-classes";
+import { Notice, formCardClass, primaryButtonClass, quietButtonClass } from "@/components/inventory/ui";
 import { saveProductionOrder } from "./actions";
 
 export type ProductionDefaults = {
@@ -39,8 +39,8 @@ export function ProductionForm({
   const [state, formAction] = useActionState(saveProductionOrder.bind(null, id), null);
 
   return (
-    <div className={formCardClassName}>
-      {state?.error && <p className="mb-5 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-600">{state.error}</p>}
+    <div className={formCardClass}>
+      {state?.error && <Notice tone="error" className="mb-5">{state.error}</Notice>}
 
       <form action={formAction} className="space-y-6">
         <FormSection title="ใบผลิตสินค้า">
@@ -59,17 +59,17 @@ export function ProductionForm({
         <FormSection title="สินค้าที่จะผลิต">
           <div className="sm:col-span-2 lg:col-span-3">
             <ProductLinesEditor products={products} initialLines={initialLines} minQuantity={receivedByProduct} />
-            <p className="mt-2 text-xs text-teal-600">
+            <p className="mt-2 text-xs text-slate-500">
               รับสินค้าเข้าคลังได้หลายครั้งจากหน้ารายละเอียดใบผลิต — ใส่จำนวนรวมที่สั่งผลิตทั้งหมดที่นี่
             </p>
           </div>
         </FormSection>
 
-        <div className="flex flex-wrap items-center gap-4 border-t border-teal-100 pt-5">
-          <SubmitButton className={submitButtonClassName}>{submitLabel}</SubmitButton>
+        <div className="flex flex-wrap items-center gap-4 border-t border-slate-100 pt-5">
+          <SubmitButton className={primaryButtonClass}>{submitLabel}</SubmitButton>
           <Link
             href={id ? `/admin/inventory/production/${id}` : "/admin/inventory/production"}
-            className={secondaryButtonClassName}
+            className={quietButtonClass}
           >
             ยกเลิก
           </Link>

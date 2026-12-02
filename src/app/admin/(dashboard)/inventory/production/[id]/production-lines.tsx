@@ -13,13 +13,12 @@ import {
   faSpinner,
   faTrash,
   faTriangleExclamation,
-  faTruckRampBox,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { DateInput } from "@/components/ui/date-input";
 import { addMonths, shortDate } from "@/components/inventory/lots";
 import { BarcodeScanButton, findByBarcode, type ScanFeedback } from "@/components/inventory/barcode-scanner";
-import { formCardClassName, submitButtonClassName } from "@/lib/ui-classes";
+import { cardClass, inputClass, primaryButtonClass, tableWrapClass, textButtonClass, theadClass } from "@/components/inventory/ui";
 import { formatQty } from "../../labels";
 import type { ReceiveInput, ReceiveResult } from "../actions";
 
@@ -48,23 +47,21 @@ const r3 = (n: number) => Math.round(n * 1000) / 1000;
 // colours are kept apart from the rest so a state never has two competing border / background classes
 const cellBase = "w-full rounded-md border px-2 py-1.5 text-sm focus:border-teal-600 focus:outline-none";
 const tone = {
-  normal: "border-teal-200 bg-white",
+  normal: "border-slate-300 bg-white",
   filled: "border-emerald-400 bg-emerald-50 font-medium text-emerald-800",
   over: "border-orange-400 bg-orange-50 font-medium text-orange-700",
 };
 const cellInput = `${cellBase} ${tone.normal}`;
-const toolButton =
-  "flex items-center gap-2 rounded-lg border border-teal-300 bg-white px-3 py-1.5 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-50 disabled:opacity-50";
-/** the "รับรอบนี้" columns are tinted, so they read as one panel next to the figures of the order */
-const panel = "bg-cyan-50/60";
+/** the "รับรอบนี้" columns are lightly tinted, so they read as one panel next to the figures of the order */
+const panel = "bg-slate-50/70";
 
 function ProgressBar({ pct }: { pct: number }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-teal-100">
-        <div className={`h-full rounded-full ${pct >= 100 ? "bg-emerald-500" : "bg-cyan-500"}`} style={{ width: `${pct}%` }} />
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+        <div className={`h-full rounded-full ${pct >= 100 ? "bg-emerald-500" : "bg-teal-500"}`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="w-9 text-right text-xs text-teal-600">{pct}%</span>
+      <span className="w-9 text-right text-xs text-slate-500">{pct}%</span>
     </div>
   );
 }
@@ -226,13 +223,7 @@ export function ProductionLines({
   const pctOf = (done: number, of: number) => (of > 0 ? Math.min(100, Math.round((done / of) * 100)) : 0);
 
   const table = (
-    <div
-      className={
-        canReceive
-          ? "overflow-x-auto rounded-xl border border-teal-100 bg-white"
-          : "overflow-x-auto rounded-2xl border border-teal-100 bg-white shadow-sm"
-      }
-    >
+    <div className={tableWrapClass}>
       <table className="stack-table w-full table-fixed text-sm md:min-w-[900px]">
         <colgroup className="max-md:hidden">
           <col />
@@ -257,27 +248,19 @@ export function ProductionLines({
         </colgroup>
         <thead>
           {canReceive ? (
-            <>
-              <tr className="text-left text-xs font-medium text-teal-700">
-                <th rowSpan={2} className="bg-teal-50 px-4 py-2">สินค้า</th>
-                <th rowSpan={2} className="bg-teal-50 px-2 py-2 text-right">สั่งผลิต</th>
-                <th rowSpan={2} className="bg-teal-50 px-2 py-2 text-right">รับแล้ว</th>
-                <th rowSpan={2} className="bg-teal-50 px-2 py-2 text-right">ค้างรับ</th>
-                <th colSpan={5} className="bg-teal-700 px-3 py-1.5 text-center text-white">
-                  <FontAwesomeIcon icon={faTruckRampBox} className="mr-2" />
-                  รับเข้าคลังรอบนี้
-                </th>
-              </tr>
-              <tr className="bg-cyan-50 text-left text-xs font-medium text-teal-700">
-                <th className="py-1.5 pl-2 pr-4 text-right">จำนวนที่รับ</th>
-                <th className="px-2 py-1.5">Lot</th>
-                <th className="px-2 py-1.5">วันหมดอายุ</th>
-                <th className="px-2 py-1.5" />
-                <th className="px-2 py-1.5" />
-              </tr>
-            </>
+            <tr className={theadClass}>
+              <th className="px-4 py-3">สินค้า</th>
+              <th className="px-2 py-3 text-right">สั่งผลิต</th>
+              <th className="px-2 py-3 text-right">รับแล้ว</th>
+              <th className="px-2 py-3 text-right">ค้างรับ</th>
+              <th className={`${panel} py-3 pl-2 pr-4 text-right`}>รับรอบนี้</th>
+              <th className={`${panel} px-2 py-3`}>Lot</th>
+              <th className={`${panel} px-2 py-3`}>วันหมดอายุ</th>
+              <th className={`${panel} px-2 py-3`} />
+              <th className={`${panel} px-2 py-3`} />
+            </tr>
           ) : (
-            <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium text-teal-700">
+            <tr className={theadClass}>
               <th className="px-4 py-3">สินค้า</th>
               <th className="px-3 py-3 text-right">สั่งผลิต</th>
               <th className="px-3 py-3 text-right">รับแล้ว</th>
@@ -297,17 +280,17 @@ export function ProductionLines({
           const figures = (
             <>
               <td rowSpan={span} data-stack="title" className="px-4 py-3 align-middle">
-                <Link href={`/admin/inventory/stock/${item.productId}`} className="text-teal-900 hover:text-orange-600">
+                <Link href={`/admin/inventory/stock/${item.productId}`} className="text-slate-900 hover:text-teal-700">
                   <span className="font-medium">{item.sku}</span> {item.name}
                 </Link>
                 {item.trackLot && (
-                  <span className="ml-2 rounded-full bg-cyan-100 px-2 py-0.5 text-xs font-medium text-cyan-700">ติดตามเป็นล็อต</span>
+                  <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">ติดตามเป็นล็อต</span>
                 )}
                 <div className="mt-1.5 max-w-64">
                   <ProgressBar pct={pctOf(item.received, item.ordered)} />
                 </div>
                 {receiving && list.length > 1 && (
-                  <p className={`mt-1 text-xs ${over ? "font-medium text-orange-600" : "text-teal-500"}`}>
+                  <p className={`mt-1 text-xs ${over ? "font-medium text-orange-600" : "text-slate-400"}`}>
                     รวมรอบนี้ {formatQty(total)} / ค้างรับ {formatQty(item.remaining)} {item.unit}
                     {over && " — เกินจำนวนที่สั่งผลิต"}
                   </p>
@@ -323,9 +306,9 @@ export function ProductionLines({
                   </datalist>
                 )}
               </td>
-              <td rowSpan={span} data-label="สั่งผลิต" className="px-2 py-2 text-right align-middle text-teal-800">
+              <td rowSpan={span} data-label="สั่งผลิต" className="px-2 py-2 text-right align-middle text-slate-800">
                 <span>
-                  {formatQty(item.ordered)} <span className="text-xs text-teal-500 md:block">{item.unit}</span>
+                  {formatQty(item.ordered)} <span className="text-xs text-slate-400 md:block">{item.unit}</span>
                 </span>
               </td>
               <td rowSpan={span} data-label="รับแล้ว" className="px-2 py-2 text-right align-middle font-medium text-emerald-700">
@@ -333,7 +316,7 @@ export function ProductionLines({
               </td>
               <td rowSpan={span} data-label="ค้างรับ" className="px-2 py-2 text-right align-middle font-medium text-amber-700">
                 <span>
-                  {formatQty(item.remaining)} <span className="text-xs font-normal text-teal-500 md:block">{item.unit}</span>
+                  {formatQty(item.remaining)} <span className="text-xs font-normal text-slate-400 md:block">{item.unit}</span>
                 </span>
               </td>
             </>
@@ -342,7 +325,7 @@ export function ProductionLines({
           // nothing to fill in: the figures only (read-only view, or a product that is already complete)
           if (!receiving) {
             return (
-              <tbody key={item.id} className="border-t border-teal-100">
+              <tbody key={item.id} className="border-t border-slate-100">
                 <tr>
                   {figures}
                   {canReceive && (
@@ -361,10 +344,10 @@ export function ProductionLines({
           const blocked = (busy && !mine) || nothing || over;
 
           return (
-            <tbody key={item.id} className="border-t border-teal-100">
+            <tbody key={item.id} className="border-t border-slate-100">
               {list.map((r, idx) => {
                 const typed = item.lots.find((l) => l.lot_number === r.lot.trim().toUpperCase());
-                const dashed = idx > 0 ? "border-t border-dashed border-teal-200" : "";
+                const dashed = idx > 0 ? "border-t border-dashed border-slate-200" : "";
                 const last = idx === list.length - 1;
                 return (
                   <tr key={r.key} data-item={item.id}>
@@ -404,7 +387,7 @@ export function ProductionLines({
                           aria-label={`Lot ${item.sku} ล็อตที่ ${idx + 1}`}
                           className={cellInput}
                         />
-                        {typed && <p className="mt-0.5 text-[11px] text-teal-500">ล็อตเดิม · คงเหลือ {formatQty(typed.on_hand)}</p>}
+                        {typed && <p className="mt-0.5 text-[11px] text-slate-400">ล็อตเดิม · คงเหลือ {formatQty(typed.on_hand)}</p>}
                       </div>
                     </td>
                     <td data-label="วันหมดอายุ" className={`${panel} ${dashed} px-2 py-2 align-middle`}>
@@ -416,7 +399,7 @@ export function ProductionLines({
                           className={cellInput}
                         />
                         {r.expiryAuto && r.expiry && (
-                          <p className="mt-0.5 text-[11px] text-teal-500">อายุสินค้า {item.shelfLifeMonths} เดือน (แก้ได้)</p>
+                          <p className="mt-0.5 text-[11px] text-slate-400">อายุสินค้า {item.shelfLifeMonths} เดือน (แก้ได้)</p>
                         )}
                         {typed?.expiry_date && r.expiry && r.expiry !== typed.expiry_date && (
                           <p className="mt-0.5 text-[11px] text-orange-600">ล็อตนี้หมดอายุ {shortDate(typed.expiry_date)} อยู่แล้ว</p>
@@ -440,7 +423,7 @@ export function ProductionLines({
                           <button
                             type="button"
                             onClick={() => setItemRows(item, (l) => [...l, makeRow(item, nextKey.current++)])}
-                            className="flex items-center gap-1 whitespace-nowrap rounded-md border border-teal-300 bg-white px-2 py-1.5 text-xs font-medium text-teal-700 hover:bg-teal-50"
+                            className="flex items-center gap-1 whitespace-nowrap rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
                             title="เพิ่มอีกล็อตของสินค้านี้ (ใส่ Lot และวันหมดอายุแยกบรรทัด)"
                           >
                             <FontAwesomeIcon icon={faPlus} className="text-[10px]" />
@@ -465,8 +448,8 @@ export function ProductionLines({
                           }
                           className={`flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-1.5 text-sm font-medium transition-colors ${
                             blocked
-                              ? "cursor-not-allowed border-teal-200 bg-white text-teal-300"
-                              : "border-orange-600/40 bg-linear-to-r from-orange-500 to-orange-600 text-white shadow-sm hover:from-orange-600 hover:to-orange-700 disabled:cursor-wait disabled:opacity-80"
+                              ? "cursor-not-allowed border-slate-200 bg-white text-slate-300"
+                              : "border-transparent bg-orange-500 text-white hover:bg-orange-600 disabled:cursor-wait disabled:opacity-80"
                           }`}
                         >
                           <FontAwesomeIcon icon={mine ? faSpinner : faCheck} spin={mine} className="text-xs" />
@@ -482,22 +465,22 @@ export function ProductionLines({
         })}
 
         <tfoot>
-          <tr className="border-t border-teal-200 bg-teal-50/60">
+          <tr className="border-t border-slate-200 bg-slate-50">
             <td className="px-4 py-3">
               <div className="flex items-center justify-end gap-3">
-                <span className="text-teal-700">รวม</span>
+                <span className="text-slate-600">รวม</span>
                 <div className="w-40">
                   <ProgressBar pct={pctOf(totalReceived, totalOrdered)} />
                 </div>
               </div>
             </td>
-            <td data-label="สั่งผลิต" className="px-2 py-3 text-right font-semibold text-teal-900">{formatQty(totalOrdered)}</td>
+            <td data-label="สั่งผลิต" className="px-2 py-3 text-right font-semibold text-slate-900">{formatQty(totalOrdered)}</td>
             <td data-label="รับแล้ว" className="px-2 py-3 text-right font-semibold text-emerald-700">{formatQty(totalReceived)}</td>
             <td data-label="ค้างรับ" className="px-2 py-3 text-right font-semibold text-amber-700">
               {formatQty(Math.max(r3(totalOrdered - totalReceived), 0))}
             </td>
             {canReceive && (
-              <td colSpan={5} className={`${panel} px-3 py-3 text-right text-teal-800`}>
+              <td colSpan={5} className={`${panel} px-3 py-3 text-right text-slate-800`}>
                 รวมรับรอบนี้ <span className="text-base font-semibold">{formatQty(totalQty)}</span>
               </td>
             )}
@@ -566,7 +549,7 @@ export function ProductionLines({
   return (
     <>
       {messages}
-      <section id="receive" className={`mt-6 ${formCardClassName}`}>
+      <section id="receive" className={`mt-6 ${cardClass} p-4 sm:p-6`}>
         {/* nothing submits this form: every button below posts through submit(), and Enter in a field must not post anything */}
         <form
           ref={formRef}
@@ -577,17 +560,13 @@ export function ProductionLines({
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1 basis-80">
-              <h3 className="flex items-center gap-2 font-semibold text-teal-950">
-                <FontAwesomeIcon icon={faTruckRampBox} className="text-teal-600" />
-                รายการสินค้า / รับสินค้าเข้าคลัง
-              </h3>
-              <p className="mt-1 text-sm text-teal-700">
-                ใส่จำนวนที่ได้รับรอบนี้ในแถวของสินค้านั้น แล้วกด &quot;รับเข้า&quot; ท้ายแถว — รับแยกได้หลายครั้งจนครบ · ผลิตสินค้าเดียวกันหลายล็อต กด
-                &quot;+ ล็อต&quot; แล้วใส่เลข Lot และวันหมดอายุของแต่ละล็อต
+              <h3 className="font-semibold text-slate-900">รับสินค้าเข้าคลัง</h3>
+              <p className="mt-0.5 text-sm text-slate-500">
+                ใส่จำนวนที่ได้รับในแถวของสินค้า แล้วกด &quot;รับเข้า&quot; ท้ายแถว · หลายล็อตกด &quot;+ ล็อต&quot;
               </p>
             </div>
             <div className="w-44 shrink-0">
-              <label className="block text-sm font-medium text-teal-800" htmlFor="receipt_date">
+              <label className="block text-sm font-medium text-slate-800" htmlFor="receipt_date">
                 วันที่รับ
               </label>
               <DateInput
@@ -595,13 +574,13 @@ export function ProductionLines({
                 name="receipt_date"
                 defaultValue={today}
                 required
-                className="mt-1 w-full rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                className={`mt-1 ${inputClass}`}
               />
             </div>
           </div>
 
           <div className="mt-4">
-            <label className="block text-sm font-medium text-teal-800" htmlFor="receipt_note">
+            <label className="block text-sm font-medium text-slate-800" htmlFor="receipt_note">
               หมายเหตุ (เช่น เลขที่ใบส่งของจากโรงงาน)
             </label>
             <textarea
@@ -609,21 +588,20 @@ export function ProductionLines({
               rows={2}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+              className={`mt-1 ${inputClass}`}
             />
           </div>
 
-          <div className="mb-3 mt-4 flex flex-wrap items-center gap-2">
+          <div className="mb-3 mt-4 flex flex-wrap items-center gap-1">
             <BarcodeScanButton onScan={handleScan} />
-            <button type="button" onClick={fillAll} className={toolButton} disabled={receivable.length === 0}>
+            <button type="button" onClick={fillAll} className={textButtonClass} disabled={receivable.length === 0}>
               <FontAwesomeIcon icon={faCheckDouble} />
               ใส่จำนวนค้างรับทั้งหมด
             </button>
-            <button type="button" onClick={clearAll} className={toolButton} disabled={totalQty === 0}>
+            <button type="button" onClick={clearAll} className={textButtonClass} disabled={totalQty === 0}>
               <FontAwesomeIcon icon={faEraser} />
               ล้างจำนวน
             </button>
-            <span className="text-xs text-teal-600">สแกนด้วยกล้องมือถือ — สแกนซ้ำเพื่อเพิ่มจำนวนทีละ 1</span>
           </div>
 
           {table}
@@ -634,20 +612,20 @@ export function ProductionLines({
                 type="button"
                 onClick={() => submit("all")}
                 disabled={busy || overCount > 0}
-                className={`${submitButtonClassName} inline-flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-70`}
+                className={primaryButtonClass}
               >
                 <FontAwesomeIcon icon={pendingScope === "all" ? faSpinner : faCheckDouble} spin={pendingScope === "all"} />
                 รับ {filled} รายการพร้อมกัน (ใบรับใบเดียว)
               </button>
             )}
-            <p className={`text-sm ${overCount > 0 ? "font-medium text-orange-600" : "text-teal-600"}`}>
+            <p className={`text-sm ${overCount > 0 ? "font-medium text-orange-600" : "text-slate-500"}`}>
               {overCount > 0
                 ? `มี ${overCount} รายการที่รับเกินจำนวนค้างรับ — แก้จำนวนก่อน`
                 : filled === 0
                   ? "ยังไม่ได้ใส่จำนวนที่รับ"
                   : filled === 1
-                    ? `รับรอบนี้ 1 รายการ · ${formatQty(totalQty)} — กด "รับเข้า" ท้ายแถว`
-                    : `รับรอบนี้ ${filled} รายการ · รวม ${formatQty(totalQty)} — กด "รับเข้า" ท้ายแถวเพื่อรับทีละสินค้า หรือรับพร้อมกันในใบเดียว`}
+                    ? `รับรอบนี้ 1 รายการ · ${formatQty(totalQty)}`
+                    : `รับรอบนี้ ${filled} รายการ · รวม ${formatQty(totalQty)}`}
             </p>
           </div>
         </form>

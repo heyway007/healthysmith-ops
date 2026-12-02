@@ -3,7 +3,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { getPaging, paginate } from "@/lib/pagination";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye, faPenToSquare, faPlus } from "@fortawesome/free-solid-svg-icons";
-import { submitButtonClassName } from "@/lib/ui-classes";
+import { FilterChips, PageHeader, primaryButtonClass, tableWrapClass, theadClass, trClass } from "@/components/inventory/ui";
 import { createClient } from "@/lib/supabase/server";
 import { thaiDate } from "@/lib/thai-money";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -93,31 +93,20 @@ export default async function ProductionOrdersPage({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold text-teal-950">ใบผลิต / รับสินค้าที่ผลิต</h2>
-          <p className="mt-1 text-sm text-teal-700">สั่งผลิตแล้วรับสินค้าเข้าคลังได้ทีละล็อตจนครบ — ยอดที่รับจะเข้าสต๊อกทันที สินค้าที่ผลิตเองให้รับที่ใบผลิตนี้ ไม่ต้องไปทำใบรับเข้าซ้ำ</p>
-        </div>
-        <Link href="/admin/inventory/production/new" className={`flex shrink-0 items-center gap-2 ${submitButtonClassName}`}>
+      <PageHeader
+        title="ใบผลิต / รับสินค้าที่ผลิต"
+        hint="สั่งผลิตแล้วรับสินค้าเข้าคลังที่ใบนี้ทีละล็อตจนครบ — ไม่ต้องทำใบรับเข้าซ้ำ"
+      >
+        <Link href="/admin/inventory/production/new" className={primaryButtonClass}>
           <FontAwesomeIcon icon={faPlus} />
           เปิดใบผลิต
         </Link>
-      </div>
+      </PageHeader>
 
-      <div className="mt-6 flex flex-wrap gap-1">
-        {Object.entries(VIEWS).map(([key, v]) => (
-          <Link
-            key={key}
-            href={viewHref(key)}
-            aria-current={view === key ? "page" : undefined}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              view === key ? "bg-teal-700 text-white" : "bg-white text-teal-700 ring-1 ring-teal-200 hover:bg-teal-50"
-            }`}
-          >
-            {v.label}
-          </Link>
-        ))}
-      </div>
+      <FilterChips
+        className="mt-5"
+        items={Object.entries(VIEWS).map(([key, v]) => ({ key, label: v.label, href: viewHref(key), active: view === key }))}
+      />
 
       <ListFilterForm
         action="/admin/inventory/production"
@@ -134,15 +123,14 @@ export default async function ProductionOrdersPage({
           <DateInput id="to" name="to" defaultValue={rawTo} className={filterInputClassName} />
         </FilterField>
       </ListFilterForm>
-      {hasFilter && <p className="mt-3 text-sm text-teal-600">พบ {shownOrders.length.toLocaleString()} รายการ</p>}
+      {hasFilter && <p className="mt-3 text-sm text-slate-500">พบ {shownOrders.length.toLocaleString()} รายการ</p>}
 
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-teal-100 bg-white shadow-sm">
-        <table className="stack-table w-full text-sm md:min-w-[760px]">
+      <div className={`mt-3 ${tableWrapClass}`}>
+        <table className="stack-table w-full text-sm md:min-w-[720px]">
           <thead>
-            <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
+            <tr className={theadClass}>
               <th className="px-4 py-3">เลขที่</th>
-              <th className="px-4 py-3">วันที่สั่ง</th>
-              <th className="px-4 py-3">ต้องการภายใน</th>
+              <th className="px-4 py-3">วันที่สั่ง / ต้องการภายใน</th>
               <th className="px-4 py-3">สินค้า</th>
               <th className="px-4 py-3">ผู้ผลิต</th>
               <th className="px-4 py-3 text-right">รับแล้ว / สั่ง</th>
@@ -158,33 +146,37 @@ export default async function ProductionOrdersPage({
               const first = productById.get(lines[0]?.product_id ?? "");
               const overdue = (o.status === "open" || o.status === "partial") && o.due_date && o.due_date < today;
               return (
-                <tr key={o.id} className="border-t border-teal-100 hover:bg-teal-50">
+                <tr key={o.id} className={trClass}>
                   <td data-label="เลขที่" className="whitespace-nowrap px-4 py-3">
-                    <Link href={`/admin/inventory/production/${o.id}`} className="font-medium text-teal-800 hover:text-orange-600">
+                    <Link href={`/admin/inventory/production/${o.id}`} className="font-medium text-slate-800 hover:text-teal-700">
                       {o.production_number}
                     </Link>
                   </td>
-                  <td data-label="วันที่สั่ง" className="whitespace-nowrap px-4 py-3 text-teal-700">{thaiDate(o.order_date, true)}</td>
-                  <td data-label="ต้องการภายใน" className={`whitespace-nowrap px-4 py-3 ${overdue ? "font-medium text-rose-600" : "text-teal-700"}`}>
-                    {o.due_date ? thaiDate(o.due_date, true) : "-"}
-                    {overdue && <span className="block text-xs">เลยกำหนด</span>}
+                  <td data-label="วันที่สั่ง" className="whitespace-nowrap px-4 py-3 text-slate-600">
+                    {thaiDate(o.order_date, true)}
+                    {o.due_date && (
+                      <span className={`block text-xs ${overdue ? "font-medium text-rose-600" : "text-slate-400"}`}>
+                        {overdue ? "เลยกำหนด " : "ภายใน "}
+                        {thaiDate(o.due_date, true)}
+                      </span>
+                    )}
                   </td>
-                  <td data-label="สินค้า" className="px-4 py-3 text-teal-900">
+                  <td data-label="สินค้า" className="px-4 py-3 text-slate-900">
                     <Link
                       href={`/admin/inventory/production/${o.id}`}
                       title={first?.name}
-                      className="whitespace-nowrap font-medium hover:text-orange-600"
+                      className="whitespace-nowrap font-medium hover:text-teal-700"
                     >
                       {first ? first.sku : "-"}
                     </Link>
-                    {lines.length > 1 && <span className="text-teal-500"> และอีก {lines.length - 1} รายการ</span>}
+                    {lines.length > 1 && <span className="text-slate-400"> และอีก {lines.length - 1} รายการ</span>}
                   </td>
-                  <td data-label="ผู้ผลิต" className="px-4 py-3 text-teal-700">{o.producer_name ?? "-"}</td>
-                  <td data-label="รับแล้ว / สั่ง" className="whitespace-nowrap px-4 py-3 text-right text-teal-900">
+                  <td data-label="ผู้ผลิต" className="px-4 py-3 text-slate-600">{o.producer_name ?? "-"}</td>
+                  <td data-label="รับแล้ว / สั่ง" className="whitespace-nowrap px-4 py-3 text-right text-slate-900">
                     <span className="font-medium text-emerald-700">{formatQty(received)}</span> / {formatQty(ordered)}
                   </td>
                   <td data-label="สถานะ" className="px-4 py-3">
-                    <StatusBadge status={o.status} config={PRODUCTION_STATUS} />
+                    <StatusBadge status={o.status} config={PRODUCTION_STATUS} quiet />
                   </td>
                   <td data-label="จัดการ" className="px-4 py-3">
                     <RowActions>
@@ -222,7 +214,7 @@ export default async function ProductionOrdersPage({
             })}
             {shownOrders.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-teal-400">
+                <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
                   {hasFilter ? "ไม่พบใบผลิตตามเงื่อนไขนี้" : "ไม่มีใบผลิตในกลุ่มนี้"}
                 </td>
               </tr>

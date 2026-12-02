@@ -2,11 +2,12 @@ import Link from "next/link";
 import { Pagination } from "@/components/ui/pagination";
 import { getPaging, paginate } from "@/lib/pagination";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowDown, faArrowUp, faClipboardCheck, faEye, faPenToSquare } from "@fortawesome/free-solid-svg-icons";
+import { faArrowDown, faArrowUp, faEye, faPenToSquare } from "@fortawesome/free-solid-svg-icons";
 import { FilterField, ListFilterForm } from "@/components/ui/list-filter";
 import { IconLinkButton } from "@/components/ui/icon-link-button";
 import { RowActions } from "@/components/ui/row-actions";
-import { secondaryButtonClassName, selectClassName, submitButtonClassName } from "@/lib/ui-classes";
+import { selectClassName } from "@/lib/ui-classes";
+import { FilterChips, PageHeader, primaryButtonClass, quietButtonClass, tableWrapClass, theadClass, trClass } from "@/components/inventory/ui";
 import { createClient } from "@/lib/supabase/server";
 import { formatMoney, thaiDate } from "@/lib/thai-money";
 import { PRODUCT_TYPES, formatQty, productSearchFilter } from "../labels";
@@ -60,33 +61,28 @@ export default async function StockPage({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold text-teal-950">สต๊อกคงเหลือ</h2>
-          <p className="mt-1 text-sm text-teal-700">ยอดคงเหลือ ณ ตอนนี้ จากทุกรายการรับเข้า / เบิกออก / รับจากการผลิต / ปรับยอด</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/inventory/movements/new?type=in" className={`flex items-center gap-2 ${submitButtonClassName}`}>
-            <FontAwesomeIcon icon={faArrowDown} />
-            รับเข้า
-          </Link>
-          <Link href="/admin/inventory/movements/new?type=out" className={`flex items-center gap-2 ${secondaryButtonClassName}`}>
-            <FontAwesomeIcon icon={faArrowUp} />
-            เบิกออก
-          </Link>
-          <Link href="/admin/inventory/count" className={`flex items-center gap-2 ${secondaryButtonClassName}`}>
-            <FontAwesomeIcon icon={faClipboardCheck} />
-            นับสต๊อก
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title="สต๊อกคงเหลือ"
+        hint={`${all.length.toLocaleString()} รายการ · มูลค่าคงคลัง ฿${formatMoney(value)} (ราคาทุน)`}
+      >
+        <Link href="/admin/inventory/movements/new?type=in" className={primaryButtonClass}>
+          <FontAwesomeIcon icon={faArrowDown} />
+          รับเข้า
+        </Link>
+        <Link href="/admin/inventory/movements/new?type=out" className={quietButtonClass}>
+          <FontAwesomeIcon icon={faArrowUp} />
+          เบิกออก
+        </Link>
+      </PageHeader>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="สินค้าที่นับสต๊อก" value={`${all.length} รายการ`} />
-        <Stat label="ต่ำกว่าขั้นต่ำ" value={`${lowCount} รายการ`} className={lowCount ? "text-amber-600" : undefined} />
-        <Stat label="หมดสต๊อก" value={`${outCount} รายการ`} className={outCount ? "text-rose-600" : undefined} />
-        <Stat label="มูลค่าคงคลัง (ราคาทุน)" value={`฿${formatMoney(value)}`} />
-      </div>
+      <FilterChips
+        className="mt-5"
+        items={[
+          { key: "all", label: FILTERS.all, href: filterHref("all"), active: show === "all", count: all.length },
+          { key: "low", label: FILTERS.low, href: filterHref("low"), active: show === "low", count: lowCount, tone: "warn" },
+          { key: "out", label: FILTERS.out, href: filterHref("out"), active: show === "out", count: outCount, tone: "danger" },
+        ]}
+      />
 
       <ListFilterForm
         action="/admin/inventory/stock"
@@ -110,63 +106,41 @@ export default async function StockPage({
         </FilterField>
       </ListFilterForm>
 
-      <div className="mt-4 flex flex-wrap gap-1">
-        {Object.entries(FILTERS).map(([key, label]) => (
-          <Link
-            key={key}
-            href={filterHref(key)}
-            aria-current={show === key ? "page" : undefined}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              show === key ? "bg-teal-700 text-white" : "bg-white text-teal-700 ring-1 ring-teal-200 hover:bg-teal-50"
-            }`}
-          >
-            {label}
-          </Link>
-        ))}
-      </div>
-
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-teal-100 bg-white shadow-sm">
+      <div className={`mt-3 ${tableWrapClass}`}>
         <table className="stack-table w-full text-sm">
           <thead>
-            <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
-              <th className="px-3 py-3 sm:px-4">รหัส</th>
-              <th className="px-3 py-3 sm:px-4">ชื่อสินค้า</th>
-              <th className="px-3 py-3 sm:px-4 text-right">คงเหลือ</th>
-              <th className="px-3 py-3 sm:px-4">หน่วย</th>
-              <th className="px-3 py-3 sm:px-4 text-right">ขั้นต่ำ</th>
-              <th className="px-3 py-3 sm:px-4 text-right">กำลังผลิต</th>
+            <tr className={theadClass}>
+              <th className="px-3 py-3 sm:px-4">สินค้า</th>
+              <th className="px-3 py-3 text-right sm:px-4">คงเหลือ</th>
+              <th className="px-3 py-3 text-right sm:px-4">กำลังผลิต</th>
               <th className="px-3 py-3 sm:px-4">เคลื่อนไหวล่าสุด</th>
               <th className="px-3 py-3 text-right sm:px-4">จัดการ</th>
             </tr>
           </thead>
           <tbody>
             {paged.rows.map((p) => (
-              <tr key={p.id} className="border-t border-teal-100 hover:bg-teal-50">
-                <td data-label="รหัส" className="whitespace-nowrap px-3 py-3 sm:px-4">
-                  <Link href={`/admin/inventory/stock/${p.id}`} className="font-medium text-teal-800 hover:text-orange-600">
-                    {p.sku}
-                  </Link>
-                </td>
-                <td data-label="ชื่อสินค้า" className="px-3 py-3 sm:px-4 text-teal-950">
-                  <Link href={`/admin/inventory/stock/${p.id}`} className="hover:text-orange-600">
-                    {p.name}
+              <tr key={p.id} className={trClass}>
+                <td data-stack="title" className="px-3 py-3 sm:px-4">
+                  <Link href={`/admin/inventory/stock/${p.id}`} className="text-slate-900 hover:text-teal-700">
+                    <span className="font-medium">{p.sku}</span> {p.name}
                   </Link>
                   {p.track_lot && (
-                    <span className="ml-2 rounded-full bg-cyan-100 px-2 py-0.5 text-xs font-medium text-cyan-700">ล็อต</span>
+                    <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">ล็อต</span>
                   )}
                 </td>
-                <td
-                  data-label="คงเหลือ"
-                  className={`px-3 py-3 sm:px-4 text-right font-semibold ${
-                    p.on_hand <= 0 ? "text-rose-600" : isLow(p) ? "text-amber-600" : "text-teal-950"
-                  }`}
-                >
-                  {formatQty(p.on_hand)}
+                <td data-label="คงเหลือ" className="whitespace-nowrap px-3 py-3 text-right sm:px-4">
+                  <span className={`font-semibold ${p.on_hand <= 0 ? "text-rose-600" : isLow(p) ? "text-amber-600" : "text-slate-900"}`}>
+                    {formatQty(p.on_hand)}
+                  </span>{" "}
+                  <span className="text-xs text-slate-400">{p.unit}</span>
+                  {p.min_stock > 0 && (
+                    <span className={`block text-xs ${isLow(p) ? "text-amber-600" : "text-slate-400"}`}>ขั้นต่ำ {formatQty(p.min_stock)}</span>
+                  )}
                 </td>
-                <td data-label="หน่วย" className="px-3 py-3 sm:px-4 text-teal-700">{p.unit}</td>
-                <td data-label="ขั้นต่ำ" className="px-3 py-3 sm:px-4 text-right text-teal-600">{p.min_stock > 0 ? formatQty(p.min_stock) : "-"}</td>
-                <td data-label="กำลังผลิต" className="px-3 py-3 sm:px-4 text-right text-cyan-700">{p.in_production > 0 ? formatQty(p.in_production) : "-"}</td>
-                <td data-label="เคลื่อนไหวล่าสุด" className="whitespace-nowrap px-3 py-3 sm:px-4 text-teal-600">
+                <td data-label="กำลังผลิต" className="whitespace-nowrap px-3 py-3 text-right text-slate-600 sm:px-4">
+                  {p.in_production > 0 ? formatQty(p.in_production) : <span className="text-slate-300">-</span>}
+                </td>
+                <td data-label="เคลื่อนไหวล่าสุด" className="whitespace-nowrap px-3 py-3 text-slate-500 sm:px-4">
                   {thaiDate(p.last_movement_date, true)}
                 </td>
                 <td data-label="จัดการ" className="px-3 py-3 sm:px-4">
@@ -179,11 +153,11 @@ export default async function StockPage({
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-teal-400">
+                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
                   {all.length === 0 ? (
                     <>
                       ยังไม่มีสินค้า —{" "}
-                      <Link href="/admin/inventory/products/new" className="text-orange-600 hover:underline">
+                      <Link href="/admin/inventory/products/new" className="text-teal-700 hover:underline">
                         เพิ่มสินค้า
                       </Link>
                     </>
@@ -197,15 +171,6 @@ export default async function StockPage({
         </table>
       </div>
       <Pagination total={paged.total} page={paged.page} size={paged.size} />
-    </div>
-  );
-}
-
-function Stat({ label, value, className }: { label: string; value: string; className?: string }) {
-  return (
-    <div className="rounded-xl border border-teal-100 bg-white px-4 py-2 shadow-sm">
-      <p className="text-xs font-medium text-teal-500">{label}</p>
-      <p className={`text-lg font-semibold ${className ?? "text-teal-950"}`}>{value}</p>
     </div>
   );
 }

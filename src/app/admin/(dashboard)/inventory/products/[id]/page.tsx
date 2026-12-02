@@ -7,6 +7,7 @@ import { UNLOTTED_LABEL, expiryStatus, fefoSort, shortDate } from "@/components/
 import { formatQty } from "../../labels";
 import { updateProduct } from "../actions";
 import { ProductForm } from "../product-form";
+import { Dot } from "@/components/inventory/ui";
 
 export default async function EditProductPage({
   params,
@@ -37,7 +38,7 @@ export default async function EditProductPage({
     <div>
       <BackLink href="/admin/inventory/products" label="กลับไปหน้ารายการสินค้า" />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-teal-950">
+        <h2 className="text-lg font-semibold text-slate-900">
           แก้ไขสินค้า — {product.sku} {product.name}
         </h2>
         <Link href={`/admin/inventory/stock/${id}`} className="text-sm font-medium text-orange-600 hover:text-orange-700">
@@ -56,14 +57,14 @@ export default async function EditProductPage({
 
       {(product.track_lot || lots.some((l) => l.lot_number)) && (
         <section className="mt-6">
-          <h3 className="text-sm font-semibold text-teal-950">ล็อตและวันหมดอายุที่มีอยู่</h3>
-          <p className="mt-1 text-xs text-teal-600">
+          <h3 className="text-sm font-semibold text-slate-900">ล็อตและวันหมดอายุที่มีอยู่</h3>
+          <p className="mt-1 text-xs text-slate-500">
             วันหมดอายุจริงเก็บเป็นรายล็อต — ใส่ตอนรับเข้า / รับจากการผลิต (ช่อง &quot;อายุสินค้า&quot; ด้านบนใช้เติมค่าให้อัตโนมัติ)
           </p>
-          <div className="mt-2 overflow-x-auto rounded-2xl border border-teal-100 bg-white shadow-sm">
+          <div className="mt-2 overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table className="stack-table w-full text-sm md:min-w-[560px]">
               <thead>
-                <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
+                <tr className="border-b border-slate-200 text-left text-xs font-medium text-slate-600">
                   <th className="px-4 py-2.5">Lot</th>
                   <th className="px-4 py-2.5">วันหมดอายุ</th>
                   <th className="px-4 py-2.5">สถานะ</th>
@@ -74,29 +75,29 @@ export default async function EditProductPage({
                 {lots.map((l) => {
                   const st = expiryStatus(l.expiry_date, today);
                   return (
-                    <tr key={l.lot_number ?? ""} className="border-t border-teal-100">
-                      <td data-label="Lot" className="px-4 py-2.5 font-medium text-teal-800">
-                        {l.lot_number ?? <span className="font-normal text-teal-400">{UNLOTTED_LABEL}</span>}
+                    <tr key={l.lot_number ?? ""} className="border-t border-slate-100">
+                      <td data-label="Lot" className="px-4 py-2.5 font-medium text-slate-800">
+                        {l.lot_number ?? <span className="font-normal text-slate-400">{UNLOTTED_LABEL}</span>}
                       </td>
-                      <td data-label="วันหมดอายุ" className="whitespace-nowrap px-4 py-2.5 text-teal-700">
+                      <td data-label="วันหมดอายุ" className="whitespace-nowrap px-4 py-2.5 text-slate-600">
                         {l.expiry_date ? shortDate(l.expiry_date) : "-"}
                       </td>
                       <td data-label="สถานะ" className="px-4 py-2.5">
                         {l.expiry_date ? (
-                          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${st.className}`}>{st.label}</span>
+                          <Dot tint={st.className}>{st.label}</Dot>
                         ) : (
-                          <span className="text-teal-300">-</span>
+                          <span className="text-slate-300">-</span>
                         )}
                       </td>
-                      <td data-label="คงเหลือ" className="px-4 py-2.5 text-right font-semibold text-teal-950">
-                        {formatQty(l.on_hand)} <span className="text-xs font-normal text-teal-500">{product.unit}</span>
+                      <td data-label="คงเหลือ" className="px-4 py-2.5 text-right font-semibold text-slate-900">
+                        {formatQty(l.on_hand)} <span className="text-xs font-normal text-slate-400">{product.unit}</span>
                       </td>
                     </tr>
                   );
                 })}
                 {lots.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-4 py-4 text-center text-teal-400">
+                    <td colSpan={4} className="px-4 py-4 text-center text-slate-400">
                       ยังไม่มีสต๊อกในล็อตใด — สินค้าที่ผลิตเองรับเข้าพร้อมเลข Lot และวันหมดอายุที่ &quot;ใบผลิต / รับสินค้าที่ผลิต&quot; ส่วนสินค้าที่ไม่ผ่านใบผลิตรับที่ &quot;รับเข้า (นอกใบผลิต) / เบิกออก&quot;
                     </td>
                   </tr>

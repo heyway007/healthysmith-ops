@@ -49,7 +49,7 @@ export function BarcodeScanButton({
         onClick={() => setOpen(true)}
         className={
           className ??
-          "flex items-center gap-2 rounded-lg border border-teal-300 bg-white px-3 py-1.5 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-50"
+          "flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50"
         }
       >
         <FontAwesomeIcon icon={faBarcode} />
@@ -219,7 +219,7 @@ function ScannerSheet({
         <button
           type="button"
           onClick={onClose}
-          className="w-full rounded-lg bg-white py-2.5 text-sm font-medium text-teal-800 hover:bg-teal-50"
+          className="w-full rounded-lg bg-white py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
         >
           เสร็จสิ้น
         </button>

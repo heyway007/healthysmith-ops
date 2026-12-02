@@ -8,7 +8,7 @@ import { BackLink } from "@/components/ui/back-link";
 import { CancelWithReasonButton } from "@/components/ui/cancel-with-reason-button";
 import { cancelStockDocument } from "../actions";
 import { CancelledStamp } from "@/components/inventory/cancelled-stamp";
-import { formCardClassName, submitButtonClassName } from "@/lib/ui-classes";
+import { Notice, formCardClass, primaryButtonClass } from "@/components/inventory/ui";
 import { bangkokDate, formatQty, formatSignedQty } from "../../labels";
 
 const KINDS = {
@@ -65,17 +65,17 @@ export default async function StockDocumentPage({
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-xl font-semibold text-teal-950">
+            <h2 className="text-xl font-semibold text-slate-900">
               {kind.title} {doc}
             </h2>
             {cancellation && (
-              <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-700">ยกเลิกแล้ว</span>
+              <span className="text-xs font-medium text-rose-600">ยกเลิกแล้ว</span>
             )}
           </div>
-          <p className="mt-1 text-sm text-teal-700">{kind.titleEn}</p>
+          <p className="mt-1 text-sm text-slate-600">{kind.titleEn}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={printHref} target="_blank" className={`flex items-center gap-2 ${submitButtonClassName}`}>
+          <Link href={printHref} target="_blank" className={primaryButtonClass}>
             <FontAwesomeIcon icon={faPrint} />
             พิมพ์
           </Link>
@@ -93,15 +93,15 @@ export default async function StockDocumentPage({
         </div>
       </div>
 
-      {error && <p className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
+      {error && <Notice tone="error" className="mt-4">{error}</Notice>}
       {justCancelled && !error && (
-        <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+        <Notice tone="success" className="mt-4">
           ยกเลิกเอกสาร {justCancelled} แล้ว — ระบบบันทึกรายการกลับสต๊อกให้เรียบร้อย
-        </p>
+        </Notice>
       )}
 
       {/* The document: the stamp sits in the middle of this box */}
-      <div className={`relative mt-4 ${formCardClassName}`}>
+      <div className={`relative mt-4 ${formCardClass}`}>
         {cancellation && (
           <CancelledStamp date={thaiDate(bangkokDate(cancellation.cancelled_at))} reason={cancellation.reason} />
         )}
@@ -117,10 +117,10 @@ export default async function StockDocumentPage({
           )}
         </dl>
 
-        <div className="mt-5 overflow-x-auto rounded-xl border border-teal-100">
+        <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200">
           <table className="stack-table w-full text-sm md:min-w-[640px]">
             <thead>
-              <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
+              <tr className="border-b border-slate-200 text-left text-xs font-medium text-slate-600">
                 <th className="px-4 py-3">#</th>
                 <th className="px-4 py-3">สินค้า</th>
                 {hasLot && <th className="px-4 py-3">Lot</th>}
@@ -133,16 +133,16 @@ export default async function StockDocumentPage({
               {rows.map((r, n) => {
                 const p = productById.get(r.product_id);
                 return (
-                  <tr key={r.id} className="border-t border-teal-100">
-                    <td data-label="#" className="px-4 py-3 text-teal-500">{n + 1}</td>
+                  <tr key={r.id} className="border-t border-slate-100">
+                    <td data-label="#" className="px-4 py-3 text-slate-400">{n + 1}</td>
                     <td data-label="สินค้า" className="px-4 py-3">
-                      <Link href={`/admin/inventory/stock/${r.product_id}`} className="text-teal-900 hover:text-orange-600">
+                      <Link href={`/admin/inventory/stock/${r.product_id}`} className="text-slate-900 hover:text-teal-700">
                         <span className="font-medium">{p?.sku}</span> {p?.name}
                       </Link>
                     </td>
-                    {hasLot && <td data-label="Lot" className="px-4 py-3 text-teal-700">{r.lot_number ?? "-"}</td>}
+                    {hasLot && <td data-label="Lot" className="px-4 py-3 text-slate-600">{r.lot_number ?? "-"}</td>}
                     {hasLot && (
-                      <td data-label="วันหมดอายุ" className="whitespace-nowrap px-4 py-3 text-teal-700">
+                      <td data-label="วันหมดอายุ" className="whitespace-nowrap px-4 py-3 text-slate-600">
                         {r.expiry_date ? thaiDate(r.expiry_date, true) : "-"}
                       </td>
                     )}
@@ -151,9 +151,9 @@ export default async function StockDocumentPage({
                       className={`whitespace-nowrap px-4 py-3 text-right font-semibold ${r.quantity > 0 ? "text-emerald-700" : "text-orange-600"}`}
                     >
                       {isAdjust ? formatSignedQty(r.quantity) : formatQty(Math.abs(r.quantity))}{" "}
-                      <span className="text-xs font-normal text-teal-500">{p?.unit}</span>
+                      <span className="text-xs font-normal text-slate-400">{p?.unit}</span>
                     </td>
-                    {showLineNotes && <td data-label="หมายเหตุ" className="px-4 py-3 text-xs text-teal-600">{r.note}</td>}
+                    {showLineNotes && <td data-label="หมายเหตุ" className="px-4 py-3 text-xs text-slate-500">{r.note}</td>}
                   </tr>
                 );
               })}
@@ -161,7 +161,7 @@ export default async function StockDocumentPage({
           </table>
         </div>
 
-        {first.created_by_email && <p className="mt-3 text-xs text-teal-400">บันทึกในระบบโดย {first.created_by_email}</p>}
+        {first.created_by_email && <p className="mt-3 text-xs text-slate-400">บันทึกในระบบโดย {first.created_by_email}</p>}
       </div>
 
       {cancellation && (
@@ -181,8 +181,8 @@ export default async function StockDocumentPage({
 function Info({ label, value, multiline }: { label: string; value: string | null | undefined; multiline?: boolean }) {
   return (
     <div>
-      <dt className="text-xs font-medium text-teal-500">{label}</dt>
-      <dd className={`mt-0.5 text-teal-950 ${multiline ? "whitespace-pre-line" : ""}`}>{value || "-"}</dd>
+      <dt className="text-xs font-medium text-slate-400">{label}</dt>
+      <dd className={`mt-0.5 text-slate-900 ${multiline ? "whitespace-pre-line" : ""}`}>{value || "-"}</dd>
     </div>
   );
 }

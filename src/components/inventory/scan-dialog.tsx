@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DateInput } from "@/components/ui/date-input";
 import { UNLOTTED_LABEL, expiryStatus, issuableLots, lotValue, recommendedLot, shortDate, type LotOption } from "./lots";
+import { Dot } from "@/components/inventory/ui";
 import type { PickableProduct } from "./product-lines";
 
 export type ScanMode = "in" | "out" | "produce";
 export type ScanResult = { quantity: number; lot: string; expiry: string; expiryAuto: boolean };
 
 const inputClass =
-  "mt-1 w-full rounded-lg border border-teal-300 px-3 py-2 text-sm transition-shadow focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100";
+  "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm transition-shadow focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100";
 const fmt = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 3 });
 
 const TEXT: Record<ScanMode, { title: string; qty: string }> = {
@@ -108,22 +109,22 @@ export function ScanDialog({
       className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
       onClick={(e) => e.target === e.currentTarget && onCancel()}
     >
-      <div className="max-h-full w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl">
-        <p className="text-xs font-medium text-teal-600">{text.title}</p>
-        <h3 className="mt-0.5 text-lg font-semibold text-teal-950">{product.name}</h3>
-        <p className="text-sm text-teal-700">
-          รหัสสินค้า <span className="font-medium text-teal-900">{product.sku}</span>
-          {tracked && <span className="ml-2 rounded-full bg-cyan-100 px-2 py-0.5 text-xs font-medium text-cyan-700">ติดตามเป็นล็อต</span>}
+      <div className="max-h-full w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-xl">
+        <p className="text-xs font-medium text-slate-500">{text.title}</p>
+        <h3 className="mt-0.5 text-lg font-semibold text-slate-900">{product.name}</h3>
+        <p className="text-sm text-slate-600">
+          รหัสสินค้า <span className="font-medium text-slate-900">{product.sku}</span>
+          {tracked && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">ติดตามเป็นล็อต</span>}
         </p>
 
-        <div className="mt-3 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-800">
+        <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-800">
           มีในสต๊อก{" "}
-          <span className="text-base font-semibold text-teal-950">
+          <span className="text-base font-semibold text-slate-900">
             {product.on_hand === undefined ? "-" : fmt(product.on_hand)}
           </span>{" "}
           {product.unit}
           {listedTotal > 0 && (
-            <p className="mt-0.5 text-xs text-teal-600">
+            <p className="mt-0.5 text-xs text-slate-500">
               ในใบนี้มีสินค้านี้แล้ว {fmt(listedTotal)} {product.unit}
               {mode === "produce" ? " — จะบวกเพิ่มให้" : " — ถ้าล็อตเดียวกันจะบวกเพิ่มให้"}
             </p>
@@ -133,7 +134,7 @@ export function ScanDialog({
         {mode === "in" && tracked && (
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-teal-800" htmlFor="scan-lot">
+              <label className="block text-sm font-medium text-slate-800" htmlFor="scan-lot">
                 Lot <span className="text-orange-500">*</span>
               </label>
               <input
@@ -161,10 +162,10 @@ export function ScanDialog({
                   </option>
                 ))}
               </datalist>
-              {typedLot && <p className="mt-0.5 text-xs text-teal-500">ล็อตเดิม · คงเหลือ {fmt(typedLot.on_hand)}</p>}
+              {typedLot && <p className="mt-0.5 text-xs text-slate-400">ล็อตเดิม · คงเหลือ {fmt(typedLot.on_hand)}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-teal-800">วันหมดอายุ</label>
+              <label className="block text-sm font-medium text-slate-800">วันหมดอายุ</label>
               <div className="mt-1">
                 <DateInput
                   value={expiry}
@@ -173,7 +174,7 @@ export function ScanDialog({
                     setExpiryAuto(false);
                   }}
                   aria-label="วันหมดอายุ"
-                  className="w-full rounded-lg border border-teal-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
                 />
               </div>
               {typedLot?.expiry_date && expiry && expiry !== typedLot.expiry_date && (
@@ -185,7 +186,7 @@ export function ScanDialog({
 
         {mode === "out" && tracked && (
           <div className="mt-3">
-            <label className="block text-sm font-medium text-teal-800" htmlFor="scan-pick-lot">
+            <label className="block text-sm font-medium text-slate-800" htmlFor="scan-pick-lot">
               เลือกล็อตที่เบิก <span className="text-orange-500">*</span>
             </label>
             {options.length === 0 ? (
@@ -207,21 +208,19 @@ export function ScanDialog({
                   ))}
                 </select>
                 {pickedLot?.expiry_date && today && (
-                  <p className="mt-1 text-xs text-teal-600">
+                  <p className="mt-1 text-xs text-slate-500">
                     หมดอายุ {shortDate(pickedLot.expiry_date)}{" "}
-                    <span className={`rounded-full px-1.5 py-0.5 font-medium ${expiryStatus(pickedLot.expiry_date, today).className}`}>
-                      {expiryStatus(pickedLot.expiry_date, today).label}
-                    </span>
+                    <Dot tint={expiryStatus(pickedLot.expiry_date, today).className}>{expiryStatus(pickedLot.expiry_date, today).label}</Dot>
                   </p>
                 )}
-                {options.length > 1 && <p className="mt-0.5 text-xs text-teal-500">★ = แนะนำ (หมดอายุก่อน และยังไม่หมดอายุ)</p>}
+                {options.length > 1 && <p className="mt-0.5 text-xs text-slate-400">★ = แนะนำ (หมดอายุก่อน และยังไม่หมดอายุ)</p>}
               </>
             )}
           </div>
         )}
 
         <div className="mt-3">
-          <label className="block text-sm font-medium text-teal-800" htmlFor="scan-qty">
+          <label className="block text-sm font-medium text-slate-800" htmlFor="scan-qty">
             {text.qty} ({product.unit})
           </label>
           <input
@@ -237,7 +236,7 @@ export function ScanDialog({
             className={`${inputClass} text-right text-base`}
           />
           {max !== undefined && (
-            <p className={`mt-0.5 text-xs ${overMax ? "font-medium text-orange-600" : "text-teal-500"}`}>
+            <p className={`mt-0.5 text-xs ${overMax ? "font-medium text-orange-600" : "text-slate-400"}`}>
               {overMax ? "เกินยอดคงเหลือของล็อตนี้ — " : ""}เบิกได้อีกไม่เกิน {fmt(Math.max(max, 0))} {product.unit}
             </p>
           )}
@@ -247,7 +246,7 @@ export function ScanDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 rounded-lg border border-teal-300 bg-white py-2.5 text-sm font-medium text-teal-700 hover:bg-teal-50"
+            className="flex-1 rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
           >
             ยกเลิก
           </button>
@@ -255,7 +254,7 @@ export function ScanDialog({
             type="button"
             onClick={confirm}
             disabled={!valid}
-            className="flex-1 rounded-lg border border-orange-600/40 bg-linear-to-r from-orange-500 to-orange-600 py-2.5 text-sm font-medium text-white shadow-md shadow-orange-500/30 hover:from-orange-600 hover:to-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex-1 rounded-lg bg-orange-500 py-2.5 text-sm font-medium text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             ตกลง
           </button>

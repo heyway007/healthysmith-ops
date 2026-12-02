@@ -2,7 +2,8 @@ import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPrint } from "@fortawesome/free-solid-svg-icons";
 import { FilterField, ListFilterForm } from "@/components/ui/list-filter";
-import { formCardClassName, secondaryButtonClassName, selectClassName, submitButtonClassName } from "@/lib/ui-classes";
+import { selectClassName } from "@/lib/ui-classes";
+import { Dot, Notice, PageHeader, cardClass, primaryButtonClass, quietButtonClass, tableWrapClass, theadClass } from "@/components/inventory/ui";
 import { createClient } from "@/lib/supabase/server";
 import { Field } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -47,14 +48,14 @@ export default async function StockCountPage({
 
   return (
     <div>
-      <h2 className="text-lg font-semibold text-teal-950">นับสต๊อก</h2>
-      <p className="mt-1 text-sm text-teal-700">
-        กรอกจำนวนที่นับได้จริง ระบบจะปรับยอดคงเหลือให้ตรง (บันทึกเป็นรายการ &quot;ปรับยอด&quot;) · ช่องที่เว้นว่าง = ไม่ได้นับ ไม่ปรับ · สินค้าที่ติดตามเป็นล็อตนับแยกทีละล็อต
-      </p>
+      <PageHeader
+        title="นับสต๊อก"
+        hint="กรอกจำนวนที่นับได้จริง ระบบปรับยอดให้ตรง · ช่องที่เว้นว่าง = ไม่ได้นับ (ไม่ปรับ) · สินค้าติดตามล็อตนับทีละล็อต"
+      />
 
-      {params.error && <p className="mt-4 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-600">{params.error}</p>}
+      {params.error && <Notice tone="error" className="mt-4">{params.error}</Notice>}
       {params.done && (
-        <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+        <Notice tone="success" className="mt-4">
           บันทึกการนับ {params.done} รายการแล้ว —{" "}
           {params.doc ? (
             <>
@@ -70,7 +71,7 @@ export default async function StockCountPage({
           ) : (
             "ทุกรายการตรงกับระบบ ไม่ต้องปรับยอด"
           )}
-        </p>
+        </Notice>
       )}
 
       <ListFilterForm
@@ -83,7 +84,7 @@ export default async function StockCountPage({
           <Link
             href={`/admin/print/inventory/stock-count?${new URLSearchParams({ ...(q && { q }), ...(type && { type }) })}`}
             target="_blank"
-            className={`flex items-center gap-2 ${secondaryButtonClassName}`}
+            className={quietButtonClass}
           >
             <FontAwesomeIcon icon={faPrint} />
             พิมพ์ใบนับสต๊อก
@@ -104,7 +105,7 @@ export default async function StockCountPage({
         </FilterField>
       </ListFilterForm>
 
-      <form action={postStockCount} className={`mt-4 ${formCardClassName}`}>
+      <form action={postStockCount} className={`mt-4 ${cardClass} p-4 sm:p-6`}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="วันที่นับ" name="count_date" type="date" defaultValue={bangkokToday()} />
           <Field label="หมายเหตุ (เช่น นับสิ้นเดือน / ผู้นับ)" name="note" rows={3} className="sm:col-span-2" />
@@ -112,10 +113,10 @@ export default async function StockCountPage({
 
         <CountScanner products={products ?? []} />
 
-        <div className="mt-3 overflow-x-auto rounded-lg border border-teal-100 bg-white">
+        <div className={`mt-3 ${tableWrapClass}`}>
           <table className="stack-table w-full text-sm">
             <thead>
-              <tr className="bg-teal-50 text-left text-xs font-medium uppercase text-teal-700">
+              <tr className={theadClass}>
                 <th className="px-4 py-2">รหัส</th>
                 <th className="px-4 py-2">ชื่อสินค้า</th>
                 <th className="px-4 py-2">Lot / หมดอายุ</th>
@@ -126,27 +127,25 @@ export default async function StockCountPage({
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.key} className={`border-t border-teal-100 ${r.first ? "" : "border-dashed"}`}>
-                  <td data-label="รหัส" className="whitespace-nowrap px-4 py-2 font-medium text-teal-800">{r.first ? r.sku : ""}</td>
-                  <td data-label="ชื่อสินค้า" className="px-4 py-2 text-teal-950">{r.first ? r.name : ""}</td>
-                  <td data-label="Lot / หมดอายุ" className="px-4 py-2 text-teal-700">
+                <tr key={r.key} className={`border-t border-slate-100 ${r.first ? "" : "border-dashed"}`}>
+                  <td data-label="รหัส" className="whitespace-nowrap px-4 py-2 font-medium text-slate-800">{r.first ? r.sku : ""}</td>
+                  <td data-label="ชื่อสินค้า" className="px-4 py-2 text-slate-900">{r.first ? r.name : ""}</td>
+                  <td data-label="Lot / หมดอายุ" className="px-4 py-2 text-slate-600">
                     {r.tracked ? (
                       <>
-                        {r.lot ?? <span className="text-teal-400">{UNLOTTED_LABEL}</span>}
+                        {r.lot ?? <span className="text-slate-400">{UNLOTTED_LABEL}</span>}
                         {r.expiry && (
-                          <span className="block text-xs text-teal-500">
+                          <span className="block text-xs text-slate-400">
                             หมดอายุ {shortDate(r.expiry)}{" "}
-                            <span className={`rounded-full px-1.5 py-0.5 font-medium ${expiryStatus(r.expiry, today).className}`}>
-                              {expiryStatus(r.expiry, today).label}
-                            </span>
+                            <Dot tint={expiryStatus(r.expiry, today).className}>{expiryStatus(r.expiry, today).label}</Dot>
                           </span>
                         )}
                       </>
                     ) : (
-                      <span className="text-teal-300">-</span>
+                      <span className="text-slate-300">-</span>
                     )}
                   </td>
-                  <td data-label="ในระบบ" className="px-4 py-2 text-right text-teal-700">{formatQty(r.onHand)}</td>
+                  <td data-label="ในระบบ" className="px-4 py-2 text-right text-slate-600">{formatQty(r.onHand)}</td>
                   <td data-label="นับได้จริง" className="px-4 py-1.5">
                     <input type="hidden" name="product_id" value={r.productId} />
                     <input type="hidden" name="lot_number" value={r.lot ?? ""} />
@@ -159,15 +158,15 @@ export default async function StockCountPage({
                       min="0"
                       step="any"
                       aria-label={`นับได้จริง ${r.sku}${r.lot ? ` ล็อต ${r.lot}` : ""}`}
-                      className="w-full rounded-md border border-teal-200 px-2 py-1.5 text-right text-sm focus:border-teal-600 focus:outline-none"
+                      className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-right text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
                     />
                   </td>
-                  <td data-label="หน่วย" className="px-4 py-2 text-teal-600">{r.unit}</td>
+                  <td data-label="หน่วย" className="px-4 py-2 text-slate-500">{r.unit}</td>
                 </tr>
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-teal-400">
+                  <td colSpan={6} className="px-4 py-6 text-center text-slate-400">
                     ไม่มีสินค้าให้นับ
                   </td>
                 </tr>
@@ -176,8 +175,8 @@ export default async function StockCountPage({
           </table>
         </div>
 
-        <div className="mt-5 border-t border-teal-100 pt-5">
-          <SubmitButton className={submitButtonClassName}>บันทึกผลการนับ</SubmitButton>
+        <div className="mt-5 border-t border-slate-100 pt-5">
+          <SubmitButton className={primaryButtonClass}>บันทึกผลการนับ</SubmitButton>
         </div>
       </form>
     </div>

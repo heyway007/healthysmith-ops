@@ -31,7 +31,7 @@ export default async function EditProductionOrderPage({ params }: { params: Prom
   return (
     <div>
       <BackLink href={`/admin/inventory/production/${id}`} label={`กลับไปใบผลิต ${order.production_number}`} />
-      <h2 className="mt-3 text-lg font-semibold text-teal-950">แก้ไขใบผลิต {order.production_number}</h2>
+      <h2 className="mt-3 text-lg font-semibold text-slate-900">แก้ไขใบผลิต {order.production_number}</h2>
       <div className="mt-4">
         <ProductionForm
           id={id}

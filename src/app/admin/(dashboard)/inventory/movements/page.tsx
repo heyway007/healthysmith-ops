@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowDown, faArrowUp, faChevronLeft, faChevronRight, faEye, faPenToSquare, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { DateInput } from "@/components/ui/date-input";
 import { FilterField, ListFilterForm, filterInputClassName } from "@/components/ui/list-filter";
-import { secondaryButtonClassName, submitButtonClassName } from "@/lib/ui-classes";
+import { FilterChips, Notice, PageHeader, primaryButtonClass, quietButtonClass, tableWrapClass, theadClass, trClass } from "@/components/inventory/ui";
 import { createClient } from "@/lib/supabase/server";
 import { thaiDate } from "@/lib/thai-money";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -105,33 +105,30 @@ export default async function MovementsPage({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold text-teal-950">รับเข้า (นอกใบผลิต) / เบิกออก</h2>
-          <p className="mt-1 text-sm text-teal-700">ทุกรายการที่ทำให้สต๊อกเปลี่ยน — แก้ไข/ลบไม่ได้ ถ้าบันทึกผิดให้ยกเลิกเอกสารรับเข้า/เบิกออก (ระบบบันทึกรายการกลับให้) หรือปรับยอดด้วยการนับสต๊อก</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/inventory/movements/new?type=in" className={`flex items-center gap-2 ${submitButtonClassName}`}>
-            <FontAwesomeIcon icon={faArrowDown} />
-            รับเข้า
-          </Link>
-          <Link href="/admin/inventory/movements/new?type=out" className={`flex items-center gap-2 ${secondaryButtonClassName}`}>
-            <FontAwesomeIcon icon={faArrowUp} />
-            เบิกออก
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title="รับเข้า (นอกใบผลิต) / เบิกออก"
+        hint="บันทึกแล้วแก้ไม่ได้ — ถ้าผิดให้ยกเลิกเอกสาร (ระบบบันทึกรายการกลับให้) หรือปรับยอดด้วยการนับสต๊อก"
+      >
+        <Link href="/admin/inventory/movements/new?type=in" className={primaryButtonClass}>
+          <FontAwesomeIcon icon={faArrowDown} />
+          รับเข้า
+        </Link>
+        <Link href="/admin/inventory/movements/new?type=out" className={quietButtonClass}>
+          <FontAwesomeIcon icon={faArrowUp} />
+          เบิกออก
+        </Link>
+      </PageHeader>
 
       <ProductionReceiveNotice className="mt-4" />
 
-      {params.error && <p className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{params.error}</p>}
+      {params.error && <Notice tone="error" className="mt-4">{params.error}</Notice>}
       {params.cancelled && (
-        <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+        <Notice tone="success" className="mt-4">
           ยกเลิกเอกสาร {params.cancelled} แล้ว — ระบบบันทึกรายการกลับสต๊อกให้เรียบร้อย
-        </p>
+        </Notice>
       )}
       {params.saved && (
-        <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+        <Notice tone="success" className="mt-4">
           บันทึกเอกสาร {params.saved} แล้ว ·{" "}
           <Link
             href={`/admin/print/inventory/stock-documents?doc=${encodeURIComponent(params.saved)}`}
@@ -140,14 +137,14 @@ export default async function MovementsPage({
           >
             พิมพ์เอกสาร
           </Link>
-        </p>
+        </Notice>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
         {isRange ? (
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-teal-100 px-3 py-1.5 text-sm font-medium text-teal-900">{periodLabel}</span>
-            <Link href={href(month, type)} className="text-teal-500 hover:text-orange-600" aria-label="ล้างช่วงวันที่">
+            <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-900">{periodLabel}</span>
+            <Link href={href(month, type)} className="text-slate-400 hover:text-teal-700" aria-label="ล้างช่วงวันที่">
               <FontAwesomeIcon icon={faXmark} />
             </Link>
           </div>
@@ -155,37 +152,26 @@ export default async function MovementsPage({
           <div className="flex items-center gap-2">
             <Link
               href={href(shiftMonth(month, -1), type)}
-              className="rounded-lg border border-teal-200 bg-white p-2 text-teal-700 hover:bg-teal-50"
+              className="rounded-lg border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-50"
               aria-label="เดือนก่อน"
             >
               <FontAwesomeIcon icon={faChevronLeft} className="w-3" />
             </Link>
-            <span className="min-w-36 text-center font-medium text-teal-900">{periodLabel}</span>
+            <span className="min-w-36 text-center font-medium text-slate-900">{periodLabel}</span>
             <Link
               href={href(shiftMonth(month, 1), type)}
-              className="rounded-lg border border-teal-200 bg-white p-2 text-teal-700 hover:bg-teal-50"
+              className="rounded-lg border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-50"
               aria-label="เดือนถัดไป"
             >
               <FontAwesomeIcon icon={faChevronRight} className="w-3" />
             </Link>
           </div>
         )}
-        <div className="flex flex-wrap gap-1">
-          {[["", "ทั้งหมด"] as const, ...Object.entries(MOVEMENT_TYPES).map(([k, v]) => [k, v.label] as const)].map(
-            ([key, label]) => (
-              <Link
-                key={key}
-                href={href(month, key)}
-                aria-current={type === key ? "page" : undefined}
-                className={`rounded-full px-3 py-1 text-xs font-medium ${
-                  type === key ? "bg-teal-700 text-white" : "bg-white text-teal-700 ring-1 ring-teal-200 hover:bg-teal-50"
-                }`}
-              >
-                {label}
-              </Link>
-            ),
+        <FilterChips
+          items={[["", "ทั้งหมด"] as const, ...Object.entries(MOVEMENT_TYPES).map(([k, v]) => [k, v.label] as const)].map(
+            ([key, label]) => ({ key: key || "all", label, href: href(month, key), active: type === key }),
           )}
-        </div>
+        />
       </div>
 
       <ListFilterForm
@@ -203,12 +189,12 @@ export default async function MovementsPage({
           <DateInput id="to" name="to" defaultValue={rawTo} className={filterInputClassName} />
         </FilterField>
       </ListFilterForm>
-      {hasFilter && <p className="mt-3 text-sm text-teal-600">พบ {movements.length.toLocaleString()} รายการ</p>}
+      {hasFilter && <p className="mt-3 text-sm text-slate-500">พบ {movements.length.toLocaleString()} รายการ</p>}
 
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-teal-100 bg-white shadow-sm">
+      <div className={`mt-4 ${tableWrapClass}`}>
         <table className="stack-table w-full text-sm md:min-w-[760px]">
           <thead>
-            <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
+            <tr className={theadClass}>
               <th className="px-4 py-3">วันที่</th>
               <th className="px-4 py-3">เลขที่เอกสาร</th>
               <th className="px-4 py-3">ประเภท</th>
@@ -234,19 +220,19 @@ export default async function MovementsPage({
                     ? "ใบปรับยอดสต๊อกยกเลิกไม่ได้ — ให้นับสต๊อกใหม่"
                     : "ยกเลิกได้ที่หน้าใบผลิต (ใบรับสินค้าจากการผลิต)";
               return (
-                <tr key={m.id} className="border-t border-teal-100 hover:bg-teal-50">
-                  <td data-label="วันที่" className="whitespace-nowrap px-4 py-3 text-teal-700">{thaiDate(m.movement_date, true)}</td>
+                <tr key={m.id} className={trClass}>
+                  <td data-label="วันที่" className="whitespace-nowrap px-4 py-3 text-slate-600">{thaiDate(m.movement_date, true)}</td>
                   <td data-label="เลขที่เอกสาร" className="whitespace-nowrap px-4 py-3">
                     {viewHref ? (
-                      <Link href={viewHref} title="ดูเอกสาร" className="font-medium text-teal-800 hover:text-orange-600">
+                      <Link href={viewHref} title="ดูเอกสาร" className="font-medium text-slate-800 hover:text-teal-700">
                         {m.doc_number ?? "พิมพ์"}
                       </Link>
                     ) : (
-                      <span className="text-teal-400">-</span>
+                      <span className="text-slate-400">-</span>
                     )}
                   </td>
                   <td data-label="ประเภท" className="px-4 py-3">
-                    <StatusBadge status={m.movement_type} config={MOVEMENT_TYPES} />
+                    <StatusBadge status={m.movement_type} config={MOVEMENT_TYPES} quiet />
                     {m.is_reversal && (
                       <span className="ml-1 rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-600">รายการกลับ</span>
                     )}
@@ -258,7 +244,7 @@ export default async function MovementsPage({
                     <Link
                       href={`/admin/inventory/stock/${m.product_id}`}
                       title={p?.name}
-                      className="whitespace-nowrap font-medium text-teal-900 hover:text-orange-600"
+                      className="whitespace-nowrap font-medium text-slate-900 hover:text-teal-700"
                     >
                       {p?.sku}
                     </Link>
@@ -269,9 +255,9 @@ export default async function MovementsPage({
                       m.quantity > 0 ? "text-emerald-700" : "text-orange-600"
                     }`}
                   >
-                    {formatSignedQty(m.quantity)} <span className="text-xs font-normal text-teal-500">{p?.unit}</span>
+                    {formatSignedQty(m.quantity)} <span className="text-xs font-normal text-slate-400">{p?.unit}</span>
                   </td>
-                  <td data-label="Lot" className="px-4 py-3 text-teal-700">{m.lot_number ?? "-"}</td>
+                  <td data-label="Lot" className="px-4 py-3 text-slate-600">{m.lot_number ?? "-"}</td>
                   <td data-label="จัดการ" className="px-4 py-3">
                     <RowActions>
                       {viewHref ? (
@@ -303,7 +289,7 @@ export default async function MovementsPage({
             })}
             {movements.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-teal-400">
+                <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
                   {hasFilter ? "ไม่พบรายการตามเงื่อนไขนี้" : "เดือนนี้ยังไม่มีรายการ"}
                 </td>
               </tr>

@@ -5,6 +5,7 @@ import { faEye, faPenToSquare } from "@fortawesome/free-solid-svg-icons";
 import { ListFilterForm } from "@/components/ui/list-filter";
 import { IconLinkButton } from "@/components/ui/icon-link-button";
 import { RowActions } from "@/components/ui/row-actions";
+import { Dot, FilterChips, PageHeader, tableWrapClass, theadClass, trClass } from "@/components/inventory/ui";
 import { createClient } from "@/lib/supabase/server";
 import { bangkokToday } from "@/components/holidays/holiday-views";
 import { NEAR_EXPIRY_DAYS, UNLOTTED_LABEL, expiryStatus, fefoSort, shortDate } from "@/components/inventory/lots";
@@ -69,16 +70,16 @@ export default async function LotsPage({
 
   return (
     <div>
-      <h2 className="text-lg font-semibold text-teal-950">ล็อต / วันหมดอายุ</h2>
-      <p className="mt-1 text-sm text-teal-700">
-        ยอดคงเหลือแยกตามล็อตของสินค้าที่ติดตามเป็นล็อต เรียงตามวันหมดอายุ (เบิกล็อตบนสุดก่อน) · ตั้งสินค้าให้ติดตามเป็นล็อตได้ที่หน้า &quot;สินค้า&quot;
-      </p>
+      <PageHeader title="ล็อต / วันหมดอายุ" hint="เรียงตามวันหมดอายุ — เบิกล็อตบนสุดก่อน · ตั้งสินค้าให้ติดตามเป็นล็อตได้ที่หน้า “สินค้า”" />
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="ล็อตที่มีของ" value={`${all.length} ล็อต`} />
-        <Stat label="ใกล้หมดอายุ" value={`${nearCount} ล็อต`} className={nearCount ? "text-amber-600" : undefined} />
-        <Stat label="หมดอายุแล้ว (ยังมีของ)" value={`${expiredCount} ล็อต`} className={expiredCount ? "text-rose-600" : undefined} />
-      </div>
+      <FilterChips
+        className="mt-5"
+        items={[
+          { key: "all", label: FILTERS.all, href: filterHref("all"), active: show === "all", count: all.length },
+          { key: "near", label: FILTERS.near, href: filterHref("near"), active: show === "near", count: nearCount, tone: "warn" },
+          { key: "expired", label: FILTERS.expired, href: filterHref("expired"), active: show === "expired", count: expiredCount, tone: "danger" },
+        ]}
+      />
 
       <ListFilterForm
         action="/admin/inventory/lots"
@@ -89,29 +90,13 @@ export default async function LotsPage({
         clearHref="/admin/inventory/lots"
       />
 
-      <div className="mt-4 flex flex-wrap gap-1">
-        {Object.entries(FILTERS).map(([key, label]) => (
-          <Link
-            key={key}
-            href={filterHref(key)}
-            aria-current={show === key ? "page" : undefined}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              show === key ? "bg-teal-700 text-white" : "bg-white text-teal-700 ring-1 ring-teal-200 hover:bg-teal-50"
-            }`}
-          >
-            {label}
-          </Link>
-        ))}
-      </div>
-
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-teal-100 bg-white shadow-sm">
-        <table className="stack-table w-full text-sm md:min-w-[760px]">
+      <div className={`mt-3 ${tableWrapClass}`}>
+        <table className="stack-table w-full text-sm md:min-w-[720px]">
           <thead>
-            <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
+            <tr className={theadClass}>
               <th className="px-4 py-3">สินค้า</th>
               <th className="px-4 py-3">Lot</th>
               <th className="px-4 py-3">วันหมดอายุ</th>
-              <th className="px-4 py-3">สถานะ</th>
               <th className="px-4 py-3">รับเข้าเมื่อ</th>
               <th className="px-4 py-3 text-right">คงเหลือ</th>
               <th className="px-4 py-3 text-right">จัดการ</th>
@@ -122,30 +107,32 @@ export default async function LotsPage({
               const p = productById.get(l.product_id)!;
               const st = status(l);
               return (
-                <tr key={`${l.product_id}:${l.lot_number ?? ""}`} className="border-t border-teal-100 hover:bg-teal-50">
-                  <td data-label="สินค้า" className="px-4 py-3">
-                    <Link href={`/admin/inventory/stock/${p.id}`} className="text-teal-900 hover:text-orange-600">
+                <tr key={`${l.product_id}:${l.lot_number ?? ""}`} className={trClass}>
+                  <td data-stack="title" className="px-4 py-3">
+                    <Link href={`/admin/inventory/stock/${p.id}`} className="text-slate-900 hover:text-teal-700">
                       <span className="font-medium">{p.sku}</span> {p.name}
                     </Link>
                   </td>
-                  <td data-label="Lot" className="px-4 py-3 font-medium text-teal-800">
-                    {l.lot_number ?? <span className="font-normal text-teal-400">{UNLOTTED_LABEL}</span>}
+                  <td data-label="Lot" className="px-4 py-3 font-medium text-slate-800">
+                    {l.lot_number ?? <span className="font-normal text-slate-400">{UNLOTTED_LABEL}</span>}
                   </td>
-                  <td data-label="วันหมดอายุ" className="whitespace-nowrap px-4 py-3 text-teal-700">
-                    {l.expiry_date ? shortDate(l.expiry_date) : "-"}
-                  </td>
-                  <td data-label="สถานะ" className="px-4 py-3">
+                  <td data-label="วันหมดอายุ" className="whitespace-nowrap px-4 py-3 text-slate-600">
                     {l.expiry_date ? (
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${st.className}`}>{st.label}</span>
+                      <>
+                        {shortDate(l.expiry_date)}
+                        <span className="block">
+                          <Dot tint={st.className}>{st.label}</Dot>
+                        </span>
+                      </>
                     ) : (
-                      <span className="text-teal-300">-</span>
+                      <span className="text-slate-300">-</span>
                     )}
                   </td>
-                  <td data-label="รับเข้าเมื่อ" className="whitespace-nowrap px-4 py-3 text-teal-600">
+                  <td data-label="รับเข้าเมื่อ" className="whitespace-nowrap px-4 py-3 text-slate-500">
                     {l.received_date ? shortDate(l.received_date) : "-"}
                   </td>
-                  <td data-label="คงเหลือ" className={`px-4 py-3 text-right font-semibold ${l.on_hand < 0 ? "text-rose-600" : "text-teal-950"}`}>
-                    {formatQty(l.on_hand)} <span className="text-xs font-normal text-teal-500">{p.unit}</span>
+                  <td data-label="คงเหลือ" className={`whitespace-nowrap px-4 py-3 text-right font-semibold ${l.on_hand < 0 ? "text-rose-600" : "text-slate-900"}`}>
+                    {formatQty(l.on_hand)} <span className="text-xs font-normal text-slate-400">{p.unit}</span>
                   </td>
                   <td data-label="จัดการ" className="px-4 py-3">
                     <RowActions>
@@ -158,11 +145,11 @@ export default async function LotsPage({
             })}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-teal-400">
+                <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
                   {ids.length === 0 ? (
                     <>
                       ยังไม่มีสินค้าที่ติดตามเป็นล็อต —{" "}
-                      <Link href="/admin/inventory/products" className="text-orange-600 hover:underline">
+                      <Link href="/admin/inventory/products" className="text-teal-700 hover:underline">
                         ตั้งค่าที่หน้าสินค้า
                       </Link>
                     </>
@@ -176,15 +163,6 @@ export default async function LotsPage({
         </table>
       </div>
       <Pagination total={paged.total} page={paged.page} size={paged.size} />
-    </div>
-  );
-}
-
-function Stat({ label, value, className }: { label: string; value: string; className?: string }) {
-  return (
-    <div className="rounded-xl border border-teal-100 bg-white px-4 py-2 shadow-sm">
-      <p className="text-xs font-medium text-teal-500">{label}</p>
-      <p className={`text-lg font-semibold ${className ?? "text-teal-950"}`}>{value}</p>
     </div>
   );
 }

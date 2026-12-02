@@ -52,7 +52,7 @@ export function CountScanner({ products }: { products: ScanProduct[] }) {
   return (
     <div className="mt-5 flex flex-wrap items-center gap-3">
       <BarcodeScanButton onScan={handleScan} />
-      <span className="text-xs text-teal-600">สแกนด้วยกล้องมือถือ — สแกนทีละชิ้น ระบบบวกจำนวนที่นับได้ให้ทีละ 1 (แก้ตัวเลขเองได้)</span>
+      <span className="text-xs text-slate-500">สแกนด้วยกล้องมือถือ — สแกนทีละชิ้น ระบบบวกจำนวนที่นับได้ให้ทีละ 1 (แก้ตัวเลขเองได้)</span>
     </div>
   );
 }

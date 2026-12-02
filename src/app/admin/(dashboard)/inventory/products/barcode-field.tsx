@@ -13,7 +13,7 @@ export function BarcodeField({ defaultValue }: { defaultValue?: string | null })
 
   return (
     <div>
-      <label className="block text-sm font-medium text-teal-800" htmlFor="barcode">
+      <label className="block text-sm font-medium text-slate-800" htmlFor="barcode">
         บาร์โค้ด (ถ้ามี)
       </label>
       <div className="mt-1 flex gap-2">
@@ -24,7 +24,7 @@ export function BarcodeField({ defaultValue }: { defaultValue?: string | null })
           defaultValue={defaultValue ?? undefined}
           autoComplete="off"
           inputMode="numeric"
-          className="w-full min-w-0 rounded-lg border border-teal-300 px-3 py-2 text-sm transition-shadow focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
+          className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm transition-shadow focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
         />
         <BarcodeScanButton
           once

@@ -2,7 +2,7 @@ import type { StatusConfig } from "@/components/ui/status-badge";
 
 export const PRODUCTION_STATUS: StatusConfig = {
   open: { label: "รอรับสินค้า", className: "bg-amber-100 text-amber-700" },
-  partial: { label: "รับแล้วบางส่วน", className: "bg-cyan-100 text-cyan-700" },
+  partial: { label: "รับแล้วบางส่วน", className: "bg-sky-100 text-sky-700" },
   completed: { label: "รับครบแล้ว", className: "bg-emerald-100 text-emerald-700" },
   closed: { label: "ปิดใบ (รับไม่ครบ)", className: "bg-gray-200 text-gray-600" },
   cancelled: { label: "ยกเลิก", className: "bg-rose-100 text-rose-700" },
@@ -12,7 +12,7 @@ export const MOVEMENT_TYPES: StatusConfig = {
   in: { label: "รับเข้า", className: "bg-emerald-100 text-emerald-700" },
   out: { label: "เบิกออก", className: "bg-orange-100 text-orange-700" },
   adjust: { label: "ปรับยอด (นับสต๊อก)", className: "bg-violet-100 text-violet-700" },
-  production: { label: "รับจากการผลิต", className: "bg-cyan-100 text-cyan-700" },
+  production: { label: "รับจากการผลิต", className: "bg-sky-100 text-sky-700" },
 };
 
 export const PRODUCT_TYPES: Record<string, string> = {

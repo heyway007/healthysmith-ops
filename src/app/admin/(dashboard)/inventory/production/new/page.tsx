@@ -11,7 +11,7 @@ export default async function NewProductionOrderPage() {
   return (
     <div>
       <BackLink href="/admin/inventory/production" label="กลับไปหน้ารายการใบผลิต" />
-      <h2 className="mt-3 text-lg font-semibold text-teal-950">เปิดใบผลิตสินค้า</h2>
+      <h2 className="mt-3 text-lg font-semibold text-slate-900">เปิดใบผลิตสินค้า</h2>
       <div className="mt-4">
         <ProductionForm
           id={null}

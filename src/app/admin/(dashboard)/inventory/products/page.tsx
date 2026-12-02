@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getPaging } from "@/lib/pagination";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
-import { submitButtonClassName } from "@/lib/ui-classes";
+import { Notice, PageHeader, primaryButtonClass } from "@/components/inventory/ui";
 import { createClient } from "@/lib/supabase/server";
 import { bangkokToday } from "@/components/holidays/holiday-views";
 import { fefoSort } from "@/components/inventory/lots";
@@ -52,18 +52,14 @@ export default async function ProductsPage({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold text-teal-950">สินค้า</h2>
-          <p className="mt-1 text-sm text-teal-700">รหัสสินค้า หน่วยนับ ราคา และสต๊อกขั้นต่ำ — ใช้ร่วมกับใบผลิตและการนับสต๊อก</p>
-        </div>
-        <Link href="/admin/inventory/products/new" className={`flex shrink-0 items-center gap-2 ${submitButtonClassName}`}>
+      <PageHeader title="สินค้า" hint="รหัส หน่วยนับ ราคา และสต๊อกขั้นต่ำ — ใช้ร่วมกับใบผลิตและการนับสต๊อก">
+        <Link href="/admin/inventory/products/new" className={primaryButtonClass}>
           <FontAwesomeIcon icon={faPlus} />
           เพิ่มสินค้า
         </Link>
-      </div>
+      </PageHeader>
 
-      {params.error && <p className="mt-4 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-600">{params.error}</p>}
+      {params.error && <Notice tone="error" className="mt-4">{params.error}</Notice>}
 
       <ProductList products={rows} today={bangkokToday()} pageSize={paging.size} deleteProduct={deleteProduct} />
     </div>

@@ -7,7 +7,7 @@ import { FormSection } from "@/components/ui/form-section";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ProductLinesEditor, type PickableProduct, type ProductLine } from "@/components/inventory/product-lines-editor";
 import type { LotOption } from "@/components/inventory/lots";
-import { formCardClassName, secondaryButtonClassName, submitButtonClassName } from "@/lib/ui-classes";
+import { Notice, formCardClass, primaryButtonClass, quietButtonClass } from "@/components/inventory/ui";
 import { postMovements } from "../actions";
 
 export function MovementForm({
@@ -26,8 +26,8 @@ export function MovementForm({
   const [state, formAction] = useActionState(postMovements, null);
 
   return (
-    <div className={formCardClassName}>
-      {state?.error && <p className="mb-5 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-600">{state.error}</p>}
+    <div className={formCardClass}>
+      {state?.error && <Notice tone="error" className="mb-5">{state.error}</Notice>}
 
       <form action={formAction} className="space-y-6">
         <input type="hidden" name="type" value={type} />
@@ -49,12 +49,12 @@ export function MovementForm({
               showOnHand
             />
             {type === "in" && (
-              <p className="mt-2 text-xs text-teal-600">
+              <p className="mt-2 text-xs text-slate-500">
                 สินค้าที่ติดตามเป็นล็อต (มีเครื่องหมาย &quot;ล็อต&quot;) ต้องระบุเลข Lot · ล็อตเดียวกันมีวันหมดอายุได้วันเดียว · สินค้าเดียวกันหลายล็อตให้เพิ่มเป็นหลายบรรทัด
               </p>
             )}
             {type === "out" && (
-              <p className="mt-2 text-xs text-teal-600">
+              <p className="mt-2 text-xs text-slate-500">
                 สินค้าที่ติดตามเป็นล็อตต้องเลือกล็อตที่เบิก (ระบบเลือกล็อตที่หมดอายุก่อนให้) และเบิกเกินยอดของล็อตนั้นไม่ได้ — ต้องการเบิกหลายล็อตให้เพิ่มเป็นหลายบรรทัด ·
                 ถ้าของจริงไม่ตรงกับระบบ ให้ใช้ &quot;นับสต๊อก&quot; ปรับยอดก่อน
               </p>
@@ -62,9 +62,9 @@ export function MovementForm({
           </div>
         </FormSection>
 
-        <div className="flex flex-wrap items-center gap-4 border-t border-teal-100 pt-5">
-          <SubmitButton className={submitButtonClassName}>{type === "in" ? "บันทึกรับเข้า" : "บันทึกเบิกออก"}</SubmitButton>
-          <Link href="/admin/inventory/movements" className={secondaryButtonClassName}>
+        <div className="flex flex-wrap items-center gap-4 border-t border-slate-100 pt-5">
+          <SubmitButton className={primaryButtonClass}>{type === "in" ? "บันทึกรับเข้า" : "บันทึกเบิกออก"}</SubmitButton>
+          <Link href="/admin/inventory/movements" className={quietButtonClass}>
             ยกเลิก
           </Link>
         </div>

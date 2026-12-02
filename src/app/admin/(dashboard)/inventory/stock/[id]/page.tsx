@@ -9,6 +9,7 @@ import { bangkokToday } from "@/components/holidays/holiday-views";
 import { CancelWithReasonButton } from "@/components/ui/cancel-with-reason-button";
 import { cancelStockDocument } from "../../movements/actions";
 import { UNLOTTED_LABEL, expiryStatus, fefoSort, shortDate } from "@/components/inventory/lots";
+import { Dot, Notice, quietButtonClass } from "@/components/inventory/ui";
 
 const LIMIT = 300;
 
@@ -75,12 +76,12 @@ export default async function StockCardPage({
       <BackLink href="/admin/inventory/stock" label="กลับไปหน้าสต๊อกคงเหลือ" />
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-teal-950">
+          <h2 className="text-lg font-semibold text-slate-900">
             {product.sku} · {product.name}
           </h2>
-          <p className="mt-1 text-sm text-teal-700">
+          <p className="mt-0.5 text-sm text-slate-500">
             การ์ดสต๊อก — ความเคลื่อนไหวเข้า-ออกทั้งหมด ·{" "}
-            <Link href={`/admin/inventory/products/${id}`} className="text-orange-600 hover:underline">
+            <Link href={`/admin/inventory/products/${id}`} className="text-teal-700 hover:underline">
               แก้ไขข้อมูลสินค้า
             </Link>
           </p>
@@ -94,23 +95,23 @@ export default async function StockCardPage({
         </div>
       </div>
 
-      {error && <p className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
+      {error && <Notice tone="error" className="mt-4">{error}</Notice>}
       {cancelled && (
-        <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+        <Notice tone="success" className="mt-4">
           ยกเลิกเอกสาร {cancelled} แล้ว — ระบบบันทึกรายการกลับสต๊อกให้เรียบร้อย
-        </p>
+        </Notice>
       )}
 
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
         <Link
           href={`/admin/inventory/movements/new?type=in&product=${id}`}
-          className="rounded-lg border border-teal-200 bg-white px-3 py-1.5 font-medium text-teal-700 hover:bg-teal-50"
+          className={quietButtonClass}
         >
           + รับเข้า
         </Link>
         <Link
           href={`/admin/inventory/movements/new?type=out&product=${id}`}
-          className="rounded-lg border border-teal-200 bg-white px-3 py-1.5 font-medium text-teal-700 hover:bg-teal-50"
+          className={quietButtonClass}
         >
           − เบิกออก
         </Link>
@@ -118,16 +119,16 @@ export default async function StockCardPage({
 
       {showLots && (
         <section className="mt-4">
-          <h3 className="text-sm font-semibold text-teal-950">
+          <h3 className="text-sm font-semibold text-slate-900">
             ยอดคงเหลือแยกตามล็อต
             {product.track_lot && (
-              <span className="ml-2 rounded-full bg-cyan-100 px-2 py-0.5 text-xs font-medium text-cyan-700">ติดตามเป็นล็อต</span>
+              <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">ติดตามเป็นล็อต</span>
             )}
           </h3>
-          <div className="mt-2 overflow-x-auto rounded-2xl border border-teal-100 bg-white shadow-sm">
+          <div className="mt-2 overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table className="stack-table w-full text-sm md:min-w-[620px]">
               <thead>
-                <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
+                <tr className="border-b border-slate-200 text-left text-xs font-medium text-slate-600">
                   <th className="px-4 py-2.5">Lot</th>
                   <th className="px-4 py-2.5">วันหมดอายุ</th>
                   <th className="px-4 py-2.5">สถานะ</th>
@@ -139,32 +140,32 @@ export default async function StockCardPage({
                 {lots.map((l) => {
                   const st = expiryStatus(l.expiry_date, today);
                   return (
-                    <tr key={l.lot_number ?? ""} className="border-t border-teal-100">
-                      <td data-label="Lot" className="px-4 py-2.5 font-medium text-teal-800">
-                        {l.lot_number ?? <span className="font-normal text-teal-400">{UNLOTTED_LABEL}</span>}
+                    <tr key={l.lot_number ?? ""} className="border-t border-slate-100">
+                      <td data-label="Lot" className="px-4 py-2.5 font-medium text-slate-800">
+                        {l.lot_number ?? <span className="font-normal text-slate-400">{UNLOTTED_LABEL}</span>}
                       </td>
-                      <td data-label="วันหมดอายุ" className="whitespace-nowrap px-4 py-2.5 text-teal-700">
+                      <td data-label="วันหมดอายุ" className="whitespace-nowrap px-4 py-2.5 text-slate-600">
                         {l.expiry_date ? shortDate(l.expiry_date) : "-"}
                       </td>
                       <td data-label="สถานะ" className="px-4 py-2.5">
                         {l.expiry_date ? (
-                          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${st.className}`}>{st.label}</span>
+                          <Dot tint={st.className}>{st.label}</Dot>
                         ) : (
-                          <span className="text-teal-300">-</span>
+                          <span className="text-slate-300">-</span>
                         )}
                       </td>
-                      <td data-label="รับเข้าเมื่อ" className="whitespace-nowrap px-4 py-2.5 text-teal-600">
+                      <td data-label="รับเข้าเมื่อ" className="whitespace-nowrap px-4 py-2.5 text-slate-500">
                         {l.received_date ? shortDate(l.received_date) : "-"}
                       </td>
-                      <td data-label="คงเหลือ" className={`px-4 py-2.5 text-right font-semibold ${l.on_hand < 0 ? "text-rose-600" : "text-teal-950"}`}>
-                        {formatQty(l.on_hand)} <span className="text-xs font-normal text-teal-500">{product.unit}</span>
+                      <td data-label="คงเหลือ" className={`px-4 py-2.5 text-right font-semibold ${l.on_hand < 0 ? "text-rose-600" : "text-slate-900"}`}>
+                        {formatQty(l.on_hand)} <span className="text-xs font-normal text-slate-400">{product.unit}</span>
                       </td>
                     </tr>
                   );
                 })}
                 {lots.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-4 text-center text-teal-400">
+                    <td colSpan={5} className="px-4 py-4 text-center text-slate-400">
                       ไม่มีสต๊อกคงเหลือ
                     </td>
                   </tr>
@@ -181,10 +182,10 @@ export default async function StockCardPage({
         </section>
       )}
 
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-teal-100 bg-white shadow-sm">
+      <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table className="stack-table w-full text-sm md:min-w-[860px]">
           <thead>
-            <tr className="border-b border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 text-left text-xs font-medium uppercase text-teal-700">
+            <tr className="border-b border-slate-200 text-left text-xs font-medium text-slate-600">
               <th className="px-4 py-3">วันที่</th>
               <th className="px-4 py-3">เลขที่เอกสาร</th>
               <th className="px-4 py-3">ประเภท</th>
@@ -208,15 +209,15 @@ export default async function StockCardPage({
                 !formShown.has(m.doc_number);
               if (canCancel) formShown.add(m.doc_number!);
               return (
-                <tr key={m.id} className="border-t border-teal-100">
-                  <td data-label="วันที่" className="whitespace-nowrap px-4 py-3 text-teal-700">{thaiDate(m.movement_date, true)}</td>
+                <tr key={m.id} className="border-t border-slate-100">
+                  <td data-label="วันที่" className="whitespace-nowrap px-4 py-3 text-slate-600">{thaiDate(m.movement_date, true)}</td>
                   <td data-label="เลขที่เอกสาร" className="whitespace-nowrap px-4 py-3">
                     {viewHref ? (
-                      <Link href={viewHref} title="ดูเอกสาร" className="font-medium text-teal-800 hover:text-orange-600">
+                      <Link href={viewHref} title="ดูเอกสาร" className="font-medium text-slate-800 hover:text-teal-700">
                         {m.doc_number ?? "พิมพ์"}
                       </Link>
                     ) : (
-                      <span className="text-teal-400">-</span>
+                      <span className="text-slate-400">-</span>
                     )}
                     {canCancel && (
                       <div className="mt-1.5">
@@ -240,20 +241,20 @@ export default async function StockCardPage({
                       <span className="ml-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700">ยกเลิกแล้ว</span>
                     )}
                   </td>
-                  <td data-label="อ้างอิง / หมายเหตุ" className="px-4 py-3 text-teal-800">
+                  <td data-label="อ้างอิง / หมายเหตุ" className="px-4 py-3 text-slate-800">
                     {orderId ? (
-                      <Link href={`/admin/inventory/production/${orderId}`} className="hover:text-orange-600">
+                      <Link href={`/admin/inventory/production/${orderId}`} className="hover:text-teal-700">
                         {m.ref_no}
                       </Link>
                     ) : (
                       m.ref_no
                     )}
-                    {m.note && <span className="block text-xs text-teal-500">{m.note}</span>}
-                    {m.created_by_email && <span className="block text-xs text-teal-400">โดย {m.created_by_email}</span>}
+                    {m.note && <span className="block text-xs text-slate-400">{m.note}</span>}
+                    {m.created_by_email && <span className="block text-xs text-slate-400">โดย {m.created_by_email}</span>}
                   </td>
-                  <td data-label="Lot / หมดอายุ" className="px-4 py-3 text-teal-700">
+                  <td data-label="Lot / หมดอายุ" className="px-4 py-3 text-slate-600">
                     {m.lot_number ?? "-"}
-                    {m.expiry_date && <span className="block text-xs text-teal-500">หมดอายุ {thaiDate(m.expiry_date, true)}</span>}
+                    {m.expiry_date && <span className="block text-xs text-slate-400">หมดอายุ {thaiDate(m.expiry_date, true)}</span>}
                   </td>
                   <td data-label="เข้า" className="px-4 py-3 text-right font-medium text-emerald-700">
                     {m.quantity > 0 ? formatSignedQty(m.quantity) : ""}
@@ -261,13 +262,13 @@ export default async function StockCardPage({
                   <td data-label="ออก" className="px-4 py-3 text-right font-medium text-orange-600">
                     {m.quantity < 0 ? formatSignedQty(m.quantity) : ""}
                   </td>
-                  <td data-label="คงเหลือ" className="px-4 py-3 text-right font-semibold text-teal-950">{formatQty(m.after)}</td>
+                  <td data-label="คงเหลือ" className="px-4 py-3 text-right font-semibold text-slate-900">{formatQty(m.after)}</td>
                 </tr>
               );
             })}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-teal-400">
+                <td colSpan={8} className="px-4 py-6 text-center text-slate-400">
                   ยังไม่มีความเคลื่อนไหว
                 </td>
               </tr>
@@ -275,8 +276,8 @@ export default async function StockCardPage({
           </tbody>
           {rows.length > 0 && (
             <tfoot>
-              <tr className="border-t border-teal-200 bg-teal-50/60 text-sm">
-                <td colSpan={5} className="px-4 py-3 text-right text-teal-700">
+              <tr className="border-t border-slate-200 bg-slate-50 text-sm">
+                <td colSpan={5} className="px-4 py-3 text-right text-slate-600">
                   รวม{rows.length === LIMIT ? ` (${LIMIT} รายการล่าสุด)` : ""}
                 </td>
                 <td data-label="รวมเข้า" className="px-4 py-3 text-right font-semibold text-emerald-700">+{formatQty(totalIn)}</td>
@@ -293,9 +294,9 @@ export default async function StockCardPage({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-teal-100 bg-white px-4 py-2 shadow-sm">
-      <p className="text-xs font-medium text-teal-500">{label}</p>
-      <p className="text-lg font-semibold text-teal-950">{value}</p>
+    <div className="rounded-xl border border-slate-200 bg-white px-4 py-2">
+      <p className="text-xs font-medium text-slate-400">{label}</p>
+      <p className="text-lg font-semibold text-slate-900">{value}</p>
     </div>
   );
 }

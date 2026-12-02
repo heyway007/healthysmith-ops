@@ -15,6 +15,7 @@ import {
   shortDate,
   type LotOption,
 } from "./lots";
+import { Dot } from "@/components/inventory/ui";
 import { DateInput } from "@/components/ui/date-input";
 import { BarcodeScanButton, findByBarcode, type ScanFeedback } from "./barcode-scanner";
 import { ScanDialog, type ScanMode, type ScanResult } from "./scan-dialog";
@@ -22,7 +23,7 @@ import { ScanDialog, type ScanMode, type ScanResult } from "./scan-dialog";
 export type { PickableProduct, ProductLine };
 
 const cellClassName =
-  "w-full rounded-md border border-teal-200 px-2 py-1.5 text-sm focus:border-teal-600 focus:outline-none";
+  "w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm focus:border-teal-600 focus:outline-none";
 
 const isBlank = (l: ProductLine) => !l.productId && !l.quantity.trim() && !l.lot.trim() && !l.expiry;
 const lotKey = (s: string) => s.trim().toUpperCase();
@@ -151,7 +152,7 @@ export function ProductLinesEditor({
 
       <div className="mb-2 flex flex-wrap items-center gap-3">
         <BarcodeScanButton onScan={handleScan} once />
-        <span className="text-xs text-teal-600">
+        <span className="text-xs text-slate-500">
           สแกนด้วยกล้องมือถือ — สแกนแล้วใส่จำนวนในหน้าต่างที่เด้งขึ้นมา
         </span>
       </div>
@@ -171,10 +172,10 @@ export function ProductLinesEditor({
         />
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-teal-100 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <table className={`stack-table w-full text-sm ${showLot ? "md:min-w-[820px]" : "md:min-w-[520px]"}`}>
           <thead>
-            <tr className="bg-teal-50 text-left text-xs font-medium uppercase text-teal-700">
+            <tr className="bg-slate-50 text-left text-xs font-medium text-slate-600">
               <th className="w-10 px-3 py-2 text-center">#</th>
               <th className="px-3 py-2">สินค้า</th>
               <th className="w-32 px-3 py-2 text-right">จำนวน</th>
@@ -200,8 +201,8 @@ export function ProductLinesEditor({
               const maxQty = pickLot ? (tracked ? picked?.on_hand : undefined) : undefined;
 
               return (
-                <tr key={i} className="border-t border-teal-100 align-top">
-                  <td className="px-3 py-2.5 text-center text-teal-500 max-md:hidden!">{i + 1}</td>
+                <tr key={i} className="border-t border-slate-100 align-top">
+                  <td className="px-3 py-2.5 text-center text-slate-400 max-md:hidden!">{i + 1}</td>
                   <td data-label="สินค้า" data-stack="block" className="px-2 py-1.5">
                     <select
                       value={l.productId}
@@ -212,7 +213,7 @@ export function ProductLinesEditor({
                       disabled={min !== undefined}
                       required={!isBlank(l)}
                       aria-label={`สินค้ารายการที่ ${i + 1}`}
-                      className={`${cellClassName} bg-white disabled:bg-teal-50`}
+                      className={`${cellClassName} bg-white disabled:bg-slate-50`}
                     >
                       <option value="">— เลือกสินค้า —</option>
                       {l.productId && !product && <option value={l.productId}>(สินค้าที่ปิดใช้งานแล้ว)</option>}
@@ -228,7 +229,7 @@ export function ProductLinesEditor({
                       ))}
                     </select>
                     {product && (
-                      <p className="mt-0.5 text-xs text-teal-500">
+                      <p className="mt-0.5 text-xs text-slate-400">
                         หน่วย: {product.unit}
                         {showOnHand && product.on_hand !== undefined && ` · คงเหลือรวม ${fmt(product.on_hand)}`}
                         {min !== undefined && ` · รับแล้ว ${fmt(min)}`}
@@ -282,7 +283,7 @@ export function ProductLinesEditor({
                         </datalist>
                       )}
                       {typedLot && (
-                        <p className="mt-0.5 text-xs text-teal-500">ล็อตเดิม · คงเหลือ {fmt(typedLot.on_hand)}</p>
+                        <p className="mt-0.5 text-xs text-slate-400">ล็อตเดิม · คงเหลือ {fmt(typedLot.on_hand)}</p>
                       )}
                     </td>
                   )}
@@ -295,7 +296,7 @@ export function ProductLinesEditor({
                         className={cellClassName}
                       />
                       {l.expiryAuto && l.expiry && (
-                        <p className="mt-0.5 text-xs text-teal-500">
+                        <p className="mt-0.5 text-xs text-slate-400">
                           จากอายุสินค้า {product?.shelf_life_months} เดือน — แก้ได้
                         </p>
                       )}
@@ -317,7 +318,7 @@ export function ProductLinesEditor({
                             required={!isBlank(l)}
                             disabled={options.length === 0}
                             aria-label="Lot"
-                            className={`${cellClassName} bg-white disabled:bg-teal-50`}
+                            className={`${cellClassName} bg-white disabled:bg-slate-50`}
                           >
                             <option value="">— เลือกล็อต —</option>
                             {options.map((o) => (
@@ -332,11 +333,11 @@ export function ProductLinesEditor({
                             <p className="mt-0.5 text-xs text-orange-600">ไม่มีสต๊อกของสินค้านี้ให้เบิก</p>
                           )}
                           {options.length > 1 && (
-                            <p className="mt-0.5 text-xs text-teal-500">★ = แนะนำ (หมดอายุก่อน และยังไม่หมดอายุ)</p>
+                            <p className="mt-0.5 text-xs text-slate-400">★ = แนะนำ (หมดอายุก่อน และยังไม่หมดอายุ)</p>
                           )}
                         </>
                       ) : (
-                        <span className="block py-1.5 text-teal-300">—</span>
+                        <span className="block py-1.5 text-slate-300">—</span>
                       )}
                     </td>
                   )}
@@ -344,22 +345,20 @@ export function ProductLinesEditor({
                     <td data-label="วันหมดอายุ" data-stack="block" className="px-2 py-1.5">
                       {picked?.expiry_date ? (
                         <div className="py-1">
-                          <span className="text-teal-800">{shortDate(picked.expiry_date)}</span>
+                          <span className="text-slate-800">{shortDate(picked.expiry_date)}</span>
                           {today && (
-                            <span
-                              className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${expiryStatus(picked.expiry_date, today).className}`}
-                            >
-                              {expiryStatus(picked.expiry_date, today).label}
+                            <span className="ml-2">
+                              <Dot tint={expiryStatus(picked.expiry_date, today).className}>{expiryStatus(picked.expiry_date, today).label}</Dot>
                             </span>
                           )}
                         </div>
                       ) : (
-                        <span className="block py-1.5 text-teal-300">—</span>
+                        <span className="block py-1.5 text-slate-300">—</span>
                       )}
                     </td>
                   )}
 
-                  <td className="px-2 py-1.5 text-right max-md:mt-2 max-md:justify-end max-md:border-t max-md:border-teal-100 max-md:pt-2">
+                  <td className="px-2 py-1.5 text-right max-md:mt-2 max-md:justify-end max-md:border-t max-md:border-slate-200 max-md:pt-2">
                     {min === undefined && (
                       <button
                         type="button"
@@ -380,7 +379,7 @@ export function ProductLinesEditor({
       <button
         type="button"
         onClick={() => setLines((ls) => [...ls, emptyLine()])}
-        className="mt-2 flex items-center gap-2 rounded-lg border border-teal-200 px-3 py-1.5 text-sm font-medium text-teal-700 hover:bg-teal-50"
+        className="mt-2 flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
       >
         <FontAwesomeIcon icon={faPlus} className="text-xs" />
         เพิ่มรายการ
