@@ -22,23 +22,12 @@ npm install
 
 ### 2. ตั้งค่า Supabase
 
-**ตัวเลือก A — รันบนเครื่อง (แนะนำสำหรับพัฒนา)**
-
-ต้องมี [Docker](https://www.docker.com/) และ [Supabase CLI](https://supabase.com/docs/guides/local-development):
-
-```bash
-npx supabase start       # เปิด Postgres + Auth + Studio ในเครื่อง (ครั้งแรกจะดึง Docker image)
-npx supabase db reset    # รัน migrations ทั้งหมดใน supabase/migrations/ + seed.sql
-```
-
-คำสั่ง `supabase start` จะพิมพ์ `API URL` และ `anon key` ออกมาให้คัดลอกไปใส่ `.env.local`
-
-**ตัวเลือก B — ใช้โปรเจกต์ Supabase Cloud จริง**
+ใช้ Supabase Cloud 2 โปรเจกต์ — **dev** สำหรับพัฒนา/ทดสอบ และ **prod** สำหรับใช้งานจริง
+(ดูหัวข้อ "แยกสภาพแวดล้อม dev / prod" ด้านล่าง)
 
 1. สร้างโปรเจกต์ที่ [supabase.com](https://supabase.com)
-2. `npx supabase link --project-ref <your-project-ref>`
-3. `npx supabase db push` เพื่อรัน migrations ขึ้น cloud
-4. คัดลอก URL/anon key จาก Project Settings → API
+2. คัดลอก URL / API keys จาก Project Settings → API และ connection string จากปุ่ม Connect
+3. รัน migrations ขึ้นโปรเจกต์ด้วย `npm run db:push` (ดูขั้นตอนสร้าง dev ใหม่ด้านล่าง)
 
 ### 3. ตั้งค่า environment variables
 
@@ -49,7 +38,7 @@ cp .env.local.example .env.local
 
 ### 4. สร้างผู้ใช้สำหรับ login
 
-ไปที่ Supabase Studio (local: http://localhost:54323, cloud: dashboard) →
+dev: รัน `npm run db:dev-admin` (พิมพ์รหัสผ่านให้ครั้งเดียว) หรือไปที่ Supabase dashboard →
 Authentication → Users → Add user แล้วสร้างอีเมล/รหัสผ่านสำหรับทดสอบ
 (ถ้าต้องการผูกกับพนักงานคนใดคนหนึ่ง ให้ไปอัปเดต `employees.user_id`
 ให้ตรงกับ user id ที่สร้าง)
@@ -61,6 +50,34 @@ npm run dev
 ```
 
 เปิด http://localhost:3000
+
+## แยกสภาพแวดล้อม dev / prod
+
+มี Supabase 2 project แยกกัน — ห้ามใช้ปนกัน
+
+| | ไฟล์ env | ใช้เมื่อ |
+|---|---|---|
+| **dev** | `.env.local` | `npm run dev` และคำสั่ง `npm run db:*` |
+| **prod** | `.env.production.local` (หรือ variables บน Cloudflare) | `next build` / `next start` และคำสั่ง `npm run db:*:prod` |
+
+ทุกไฟล์ `.env*` ถูก git ignore ดูตัวอย่างที่ `.env.local.example`
+
+```bash
+npm run db:push                 # รัน migration ใหม่ขึ้น dev
+npm run db:push:prod            # ... ขึ้น prod (ทำหลังทดสอบบน dev แล้วเท่านั้น)
+npm run db:clear-inventory      # เคลียร์ข้อมูลคลังสินค้า & ผลิต ของ dev (ไม่ใส่ --yes = แค่ดูจำนวน)
+npm run db:clear-inventory:prod # เหมือนกัน แต่ของ prod — สำรองข้อมูลลง backups/ ก่อนลบเสมอ
+```
+
+**สร้าง dev project ใหม่ตั้งแต่ศูนย์** (Supabase project ใหม่ไม่ให้สิทธิ์ตารางใน `public` อัตโนมัติเหมือนของเก่า):
+
+```bash
+npm run db:push          # 1. ตาราง + ข้อมูลตั้งต้น (migrations ทั้งหมด)
+npm run db:dev-grants    # 2. ตั้งสิทธิ์ให้เหมือน prod (อ่านจาก prod แบบ read-only) — รันซ้ำทุกครั้งที่ migration เพิ่มตาราง/ฟังก์ชัน
+npm run db:dev-admin     # 3. สร้างแอดมิน (พิมพ์รหัสผ่านให้ครั้งเดียว)
+```
+
+คำสั่งที่เขียนข้อมูลของ dev (`db:dev-*`, `db:clear-inventory`) จะปฏิเสธถ้า `.env.local` ชี้ไป prod
 
 ## โครงสร้างโปรเจกต์
 
@@ -92,8 +109,7 @@ docs/
 | `npm run build` | build production |
 | `npm run lint` | ตรวจ ESLint |
 | `npx tsc --noEmit` | ตรวจ TypeScript type ทั้งโปรเจกต์ |
-| `npx supabase db reset` | รัน migrations ใหม่ทั้งหมด + seed (local) |
-| `npx supabase db push` | รัน migrations ขึ้น Supabase cloud ที่ link ไว้ |
+| `npm run db:push` / `npm run db:push:prod` | รัน migrations ที่ยังไม่ได้รัน ขึ้น dev / prod |
 | `npx supabase gen types typescript --linked > src/types/database.types.ts` | สร้าง type ใหม่จาก database จริงหลัง schema เปลี่ยน |
 
 ## ขั้นตอนถัดไป

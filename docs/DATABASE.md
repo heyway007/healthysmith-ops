@@ -226,19 +226,9 @@ select public.enable_audit('public.<table>');
 select public.enable_audit('public.<table>', array['some_column']);
 ```
 
-## การรันบนเครื่อง (local development)
+## Dev / prod
 
-ต้องมี [Supabase CLI](https://supabase.com/docs/guides/local-development)
-และ Docker:
-
-```bash
-npx supabase init        # ครั้งแรกครั้งเดียว ถ้ายังไม่มี supabase/config.toml
-npx supabase start       # เปิด Postgres + Studio ในเครื่อง
-npx supabase db reset    # รัน migrations ทั้งหมด + seed.sql
-```
-
-จากนั้นคัดลอกค่า `API URL` และ `anon key` ที่ `supabase start` แสดงออกมาใส่ใน
-`.env.local` (ดู `.env.local.example`)
-
-เมื่อพร้อม deploy ขึ้น Supabase Cloud จริง ใช้ `npx supabase link` +
-`npx supabase db push` เพื่อรัน migration ชุดเดียวกันนี้กับโปรเจกต์บน cloud
+มี Supabase 2 โปรเจกต์แยกกัน: dev (`.env.local`) และ prod (`.env.production.local`)
+รัน migration ใหม่ด้วย `npm run db:push` (dev) แล้วค่อย `npm run db:push:prod`
+หลังทดสอบเรียบร้อย — รายละเอียดและวิธีสร้าง dev ใหม่ดูที่ README หัวข้อ
+"แยกสภาพแวดล้อม dev / prod"

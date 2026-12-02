@@ -9,6 +9,12 @@
     "lint": "eslint",
     "db:push": "node --env-file=.env.local scripts/supabase-db.mjs push",
     "db:repair": "node --env-file=.env.local scripts/supabase-db.mjs repair",
+    "db:push:prod": "node --env-file=.env.production.local scripts/supabase-db.mjs push",
+    "db:repair:prod": "node --env-file=.env.production.local scripts/supabase-db.mjs repair",
+    "db:dev-grants": "node --env-file=.env.local scripts/sync-dev-grants.mjs",
+    "db:dev-admin": "node --env-file=.env.local scripts/dev-admin.mjs",
+    "db:clear-inventory": "node --env-file=.env.local scripts/clear-inventory.mjs",
+    "db:clear-inventory:prod": "node --env-file=.env.production.local scripts/clear-inventory.mjs --prod",
     "postinstall": "node scripts/copy-pdf-worker.mjs"
   },
   "dependencies": {

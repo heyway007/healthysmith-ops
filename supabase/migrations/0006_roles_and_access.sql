@@ -173,6 +173,8 @@ end $$;
 -- Seed: the existing login used throughout development becomes the first
 -- admin, so this migration doesn't lock everyone out of their own app.
 -- ---------------------------------------------------------------------------
+-- Only when that login exists, so the migration also runs on a fresh database
+-- (a dev project has no such user; create the first admin with `npm run db:dev-admin`).
 insert into public.user_roles (user_id, role)
-values ('05d5254e-5bd1-457a-ad1d-ffc2fa3b558c', 'admin')
+select id, 'admin' from auth.users where id = '05d5254e-5bd1-457a-ad1d-ffc2fa3b558c'
 on conflict (user_id) do update set role = 'admin', is_active = true;

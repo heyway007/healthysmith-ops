@@ -45,3 +45,6 @@ next-env.d.ts
 
 # pdf.js worker, copied from node_modules on install (scripts/copy-pdf-worker.mjs)
 /public/pdf.worker.min.mjs
+
+# DB backups taken by scripts/clear-inventory.mjs (contain real rows)
+/backups/
